@@ -27,6 +27,12 @@ const mediaCollection: CollectionConfig = {
   },
   upload: {
     staticDir: "media",
+    // 1. Force all images to WebP (much smaller than JPG/PNG)
+    formatOptions: {
+      format: "webp",
+      options: { quality: 80 }, // 80 is the "sweet spot" for quality vs size
+    },
+    // 2. Define standard sizes so you don't serve 4K images to mobile users
     imageSizes: [
       {
         name: "thumbnail",
@@ -49,6 +55,12 @@ const mediaCollection: CollectionConfig = {
         position: "centre",
       },
     ],
+    // 3. Automatically resize the "original" if it's too huge
+    resizeOptions: {
+      width: 2000,
+      height: undefined,
+      withoutEnlargement: true,
+    },
     adminThumbnail: "thumbnail",
     mimeTypes: ["image/*"],
   },
@@ -187,25 +199,25 @@ export default buildConfig({
     // Temporarily disable GCS until environment variables are set up
     ...(process.env.GCS_BUCKET
       ? [
-          gcsStorage({
-            collections: {
-              media: true,
-              documents: true,
+        gcsStorage({
+          collections: {
+            media: true,
+            documents: true,
+          },
+          bucket: process.env.GCS_BUCKET!,
+          options: {
+            credentials: {
+              type: "service_account",
+              project_id: process.env.GCS_PROJECT_ID!,
+              private_key_id: process.env.GCS_PRIVATE_KEY_ID!,
+              private_key: process.env.GCS_PRIVATE_KEY!,
+              client_email: process.env.GCS_CLIENT_EMAIL!,
+              client_id: process.env.GCS_CLIENT_ID!,
+              universe_domain: process.env.GCS_UNIVERSE_DOMAIN!,
             },
-            bucket: process.env.GCS_BUCKET!,
-            options: {
-              credentials: {
-                type: "service_account",
-                project_id: process.env.GCS_PROJECT_ID!,
-                private_key_id: process.env.GCS_PRIVATE_KEY_ID!,
-                private_key: process.env.GCS_PRIVATE_KEY!,
-                client_email: process.env.GCS_CLIENT_EMAIL!,
-                client_id: process.env.GCS_CLIENT_ID!,
-                universe_domain: process.env.GCS_UNIVERSE_DOMAIN!,
-              },
-            },
-          }),
-        ]
+          },
+        }),
+      ]
       : []),
   ],
 
