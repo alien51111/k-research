@@ -1,0 +1,503 @@
+/* Custom Swiper Navigation and Pagination Styling */
+.swiper-container {
+  position: relative;
+}
+
+/* Animation keyframes for dashed line filling */
+@keyframes dash-fill {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 28px 0;
+  }
+}
+
+@keyframes arrow-glow {
+  0% {
+    border-color: white;
+    box-shadow: 0 0 0 rgba(166, 81, 155, 0);
+    transform: translateY(-50%) rotate(45deg) scale(1);
+  }
+  50% {
+    border-color: var(--kapita-1);
+    box-shadow: 0 0 10px rgba(166, 81, 155, 0.7);
+    transform: translateY(-50%) rotate(45deg) scale(1.1);
+  }
+  100% {
+    border-color: var(--kapita-2);
+    box-shadow: 0 0 15px rgba(101, 169, 150, 0.7);
+    transform: translateY(-50%) rotate(45deg) scale(1);
+  }
+}
+
+@keyframes arrow-glow-prev {
+  0% {
+    border-color: white;
+    box-shadow: 0 0 0 rgba(166, 81, 155, 0);
+    transform: translateY(-50%) rotate(-45deg) scale(1);
+  }
+  50% {
+    border-color: var(--kapita-1);
+    box-shadow: 0 0 10px rgba(166, 81, 155, 0.7);
+    transform: translateY(-50%) rotate(-45deg) scale(1.1);
+  }
+  100% {
+    border-color: var(--kapita-2);
+    box-shadow: 0 0 15px rgba(101, 169, 150, 0.7);
+    transform: translateY(-50%) rotate(-45deg) scale(1);
+  }
+}
+
+@keyframes button-pulse {
+  0% {
+    transform: translateY(-50%) scale(1);
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0.2);
+  }
+  50% {
+    transform: translateY(-50%) scale(1.05);
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+  }
+  100% {
+    transform: translateY(-50%) scale(1);
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0.2);
+  }
+}
+
+/* Custom arrow navigation buttons - with enhanced styling */
+.custom-prev-button,
+.custom-next-button {
+  background: rgba(40, 40, 40, 0.85);
+  width: 50px !important;
+  height: 50px !important;
+  color: transparent !important;
+  opacity: 0.9;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  z-index: 20;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 50%; /* Make buttons circular */
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(2px);
+}
+
+.custom-prev-button {
+  left: 20px;
+}
+
+.custom-next-button {
+  right: 20px;
+}
+
+.custom-prev-button:hover,
+.custom-next-button:hover,
+.custom-prev-button:active,
+.custom-next-button:active {
+  opacity: 1;
+  background: rgba(40, 40, 40, 0.95);
+  animation: button-pulse 1.5s infinite ease-in-out;
+}
+
+/* Arrow container - reset */
+.dots-grid {
+  position: relative;
+  width: 32px;
+  height: 16px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* Dashed arrow style - enhanced */
+.custom-next-button .dots-grid::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -5px;
+  width: 22px;
+  height: 3px;
+  transform: translateY(-50%);
+  background-image: repeating-linear-gradient(
+    to right,
+    white 0px,
+    white 4px,
+    transparent 4px,
+    transparent 7px
+  );
+  transition: all 0.3s ease;
+}
+
+.custom-next-button .dots-grid::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  top: 50%;
+  right: -1px;
+  border-top: 3px solid white;
+  border-right: 3px solid white;
+  transform: translateY(-50%) rotate(45deg);
+  transition: all 0.3s ease;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.5));
+}
+
+/* Previous button arrow style */
+.custom-prev-button .dots-grid::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -5px;
+  width: 22px;
+  height: 3px;
+  transform: translateY(-50%);
+  background-image: repeating-linear-gradient(
+    to left,
+    white 0px,
+    white 4px,
+    transparent 4px,
+    transparent 7px
+  );
+  transition: all 0.3s ease;
+}
+
+.custom-prev-button .dots-grid::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  top: 50%;
+  left: -1px;
+  border-top: 3px solid white;
+  border-left: 3px solid white;
+  transform: translateY(-50%) rotate(-45deg);
+  transition: all 0.3s ease;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.5));
+}
+
+/* Hover animation - Kapita colors filling effect - enhanced */
+.custom-next-button:hover .dots-grid::before,
+.custom-next-button:active .dots-grid::before {
+  background-image: linear-gradient(
+    to right,
+    var(--kapita-1) 0%,
+    var(--kapita-2) 50%,
+    var(--kapita-3) 100%
+  );
+  background-size: 28px 3px;
+  animation: dash-fill 1.2s infinite linear;
+  height: 3px;
+  filter: drop-shadow(0 0 3px rgba(166, 81, 155, 0.6));
+}
+
+.custom-prev-button:hover .dots-grid::before,
+.custom-prev-button:active .dots-grid::before {
+  background-image: linear-gradient(
+    to left,
+    var(--kapita-1) 0%,
+    var(--kapita-2) 50%,
+    var(--kapita-3) 100%
+  );
+  background-size: 28px 3px;
+  animation: dash-fill 1.2s infinite linear;
+  height: 3px;
+  filter: drop-shadow(0 0 3px rgba(166, 81, 155, 0.6));
+}
+
+.custom-next-button:hover .dots-grid::after,
+.custom-next-button:active .dots-grid::after {
+  animation: arrow-glow 1.5s infinite alternate;
+  border-color: var(--kapita-2);
+  border-width: 3px;
+}
+
+.custom-prev-button:hover .dots-grid::after,
+.custom-prev-button:active .dots-grid::after {
+  animation: arrow-glow-prev 1.5s infinite alternate;
+  border-color: var(--kapita-2);
+  border-width: 3px;
+}
+
+/* Hide all the dots, we'll use ::before and ::after instead */
+.dot {
+  display: none;
+}
+
+/* Ripple effect for the buttons */
+.custom-prev-button::after,
+.custom-next-button::after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  background: radial-gradient(
+      circle,
+      transparent 1%,
+      rgba(255, 255, 255, 0.1) 1%
+    )
+    center/15000%;
+  opacity: 0;
+  border-radius: 50%;
+  transition: all 0.5s ease;
+}
+
+.custom-prev-button:active::after,
+.custom-next-button:active::after {
+  background-size: 100%;
+  opacity: 0.3;
+  transition: 0s;
+}
+
+.swiper-pagination {
+  position: absolute;
+  bottom: 20px !important;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+}
+
+.swiper-pagination-bullet {
+  width: 10px !important;
+  height: 10px !important;
+  background: rgba(255, 255, 255, 0.7) !important;
+  opacity: 0.7 !important;
+  transition: all 0.4s ease;
+  margin: 0 6px !important;
+}
+
+.swiper-pagination-bullet-active {
+  opacity: 1 !important;
+  width: 30px !important;
+  border-radius: 10px !important;
+  background: linear-gradient(
+    to right,
+    var(--kapita-1),
+    var(--kapita-2)
+  ) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* Fixed button positioning styles */
+.swiper-slide .absolute.bottom-16 {
+  bottom: 16%; /* Position from bottom as percentage instead of fixed value */
+  width: auto; /* Allow width to adjust based on content */
+  z-index: 15; /* Ensure buttons are above other elements */
+}
+
+/* Hero buttons specific styling */
+.hero-buttons {
+  position: absolute;
+  bottom: 16%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: auto;
+  z-index: 20;
+}
+
+@media (min-width: 640px) {
+  .hero-buttons {
+    flex-direction: row;
+    gap: 16px;
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .custom-prev-button,
+  .custom-next-button {
+    width: 46px !important;
+    height: 46px !important;
+  }
+
+  .dots-grid {
+    width: 28px;
+    height: 14px;
+  }
+
+  .custom-next-button .dots-grid::before,
+  .custom-prev-button .dots-grid::before {
+    width: 20px;
+    height: 2.5px;
+  }
+
+  .custom-next-button .dots-grid::after,
+  .custom-prev-button .dots-grid::after {
+    width: 9px;
+    height: 9px;
+    border-width: 2.5px;
+  }
+
+  .custom-next-button:hover .dots-grid::before,
+  .custom-prev-button:hover .dots-grid::before,
+  .custom-next-button:active .dots-grid::before,
+  .custom-prev-button:active .dots-grid::before {
+    background-size: 26px 2.5px;
+    height: 2.5px;
+  }
+}
+
+@media (max-width: 768px) {
+  .custom-prev-button,
+  .custom-next-button {
+    width: 40px !important;
+    height: 40px !important;
+    top: 30% !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  }
+
+  /* Adjust fixed button positioning for tablet */
+  .swiper-slide .absolute.bottom-16,
+  .hero-buttons {
+    bottom: 20%; /* Position from bottom as percentage */
+  }
+
+  .dots-grid {
+    width: 24px;
+    height: 12px;
+  }
+
+  .custom-next-button .dots-grid::before,
+  .custom-prev-button .dots-grid::before {
+    width: 18px;
+    height: 2px;
+  }
+
+  .custom-next-button .dots-grid::after,
+  .custom-prev-button .dots-grid::after {
+    width: 8px;
+    height: 8px;
+    border-width: 2px;
+  }
+
+  .custom-next-button:hover .dots-grid::before,
+  .custom-prev-button:hover .dots-grid::before,
+  .custom-next-button:active .dots-grid::before,
+  .custom-prev-button:active .dots-grid::before {
+    background-size: 24px 2px;
+    height: 2px;
+  }
+
+  @keyframes button-pulse {
+    0% {
+      transform: translateY(-50%) scale(1);
+      box-shadow: 0 0 0 rgba(0, 0, 0, 0.15);
+    }
+    50% {
+      transform: translateY(-50%) scale(1.03);
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.25);
+    }
+    100% {
+      transform: translateY(-50%) scale(1);
+      box-shadow: 0 0 0 rgba(0, 0, 0, 0.15);
+    }
+  }
+
+  .swiper-pagination-bullet {
+    width: 8px !important;
+    height: 8px !important;
+    margin: 0 5px !important;
+  }
+
+  .swiper-pagination-bullet-active {
+    width: 24px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .custom-prev-button,
+  .custom-next-button {
+    width: 36px !important;
+    height: 36px !important;
+    opacity: 0.9;
+    top: 25% !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  /* Adjust fixed button positioning for mobile */
+  .swiper-slide .absolute.bottom-16,
+  .hero-buttons {
+    bottom: 25%; /* Position from bottom as percentage */
+    gap: 12px !important; /* Increase gap between buttons when stacked */
+  }
+
+  .hero-buttons {
+    width: 85%; /* Limit width on mobile */
+    max-width: 280px;
+  }
+
+  .custom-next-button {
+    right: 10px;
+  }
+
+  .custom-prev-button {
+    left: 10px;
+  }
+
+  .dots-grid {
+    width: 20px;
+    height: 10px;
+  }
+
+  .custom-next-button .dots-grid::before,
+  .custom-prev-button .dots-grid::before {
+    width: 15px;
+    height: 1.5px;
+  }
+
+  .custom-next-button .dots-grid::after,
+  .custom-prev-button .dots-grid::after {
+    width: 7px;
+    height: 7px;
+    border-width: 1.5px;
+  }
+
+  .custom-next-button:hover .dots-grid::before,
+  .custom-prev-button:hover .dots-grid::before,
+  .custom-next-button:active .dots-grid::before,
+  .custom-prev-button:active .dots-grid::before {
+    background-size: 20px 1.5px;
+    height: 1.5px;
+    filter: drop-shadow(0 0 2px rgba(166, 81, 155, 0.4));
+  }
+
+  @keyframes button-pulse {
+    0% {
+      transform: translateY(-50%) scale(1);
+      box-shadow: 0 0 0 rgba(0, 0, 0, 0.1);
+    }
+    50% {
+      transform: translateY(-50%) scale(1.02);
+      box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+    }
+    100% {
+      transform: translateY(-50%) scale(1);
+      box-shadow: 0 0 0 rgba(0, 0, 0, 0.1);
+    }
+  }
+
+  .swiper-pagination-bullet {
+    width: 6px !important;
+    height: 6px !important;
+    margin: 0 4px !important;
+  }
+
+  .swiper-pagination-bullet-active {
+    width: 20px !important;
+  }
+}

@@ -1,0 +1,127 @@
+// Custom Payload Admin UI Styles
+// This file customizes the Payload CMS admin interface for better UX
+
+// Improve spacing between collection description and tabs
+.collection-edit {
+  // Target the description area specifically
+  .collection-edit__description {
+    margin-bottom: 2rem !important;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--theme-elevation-150);
+  }
+
+  // Add space before tabs container
+  .tabs-field {
+    margin-top: 1.5rem !important;
+  }
+
+  // Ensure proper spacing for tab navigation
+  .tabs-field__tabs {
+    margin-top: 1rem;
+    padding-top: 0.5rem;
+  }
+}
+
+// Alternative approach: Target the specific admin layout
+.template-default {
+  // Collection edit view improvements
+  .collection-edit__wrap {
+    .render-fields {
+      // Add spacing before the first tabs field
+      > .tabs-field:first-child {
+        margin-top: 2rem !important;
+
+        &::before {
+          content: "";
+          display: block;
+          height: 1px;
+          background: var(--theme-elevation-150);
+          margin-bottom: 1.5rem;
+          opacity: 0.3;
+        }
+      }
+    }
+  }
+
+  // Improve overall form spacing
+  .form-field {
+    &.field-type-tabs {
+      margin-top: 2rem;
+
+      // Style the tab headers for better visual separation
+      .tabs-field__tabs {
+        background: var(--theme-elevation-50);
+        padding: 0.75rem 1rem 0;
+        border-radius: 6px 6px 0 0;
+        border-bottom: 2px solid var(--theme-elevation-200);
+        margin-bottom: 1rem;
+      }
+    }
+  }
+}
+
+// Specific targeting for Business Landscape Articles collection
+.collection-business-landscape-articles {
+  .collection-edit__description {
+    background: var(--theme-elevation-50);
+    padding: 1rem 1.5rem;
+    border-radius: 6px;
+    margin-bottom: 2.5rem !important;
+    border-left: 4px solid var(--theme-success-500);
+
+    // Typography improvements
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--theme-text);
+  }
+}
+
+// General improvements for all collections with tabs
+.tabs-field {
+  // Ensure consistent spacing
+  .tabs-field__content {
+    padding-top: 1.5rem;
+  }
+
+  // Style individual tab buttons
+  .tabs-field__tab-button {
+    padding: 0.75rem 1.25rem;
+    margin-right: 0.25rem;
+    border-radius: 6px 6px 0 0;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: var(--theme-elevation-100);
+    }
+
+    &.tabs-field__tab-button--active {
+      background: var(--theme-bg);
+      border-bottom: 2px solid var(--theme-success-500);
+    }
+  }
+}
+
+// Responsive improvements
+@media (max-width: 768px) {
+  .collection-edit__description {
+    margin-bottom: 1.5rem !important;
+    padding: 0.75rem 1rem;
+  }
+
+  .tabs-field {
+    margin-top: 1rem !important;
+  }
+}
+
+// Dark mode specific adjustments
+html[data-theme="dark"] {
+  .collection-edit__description {
+    background: var(--theme-elevation-100);
+    border-left-color: var(--theme-success-400);
+  }
+
+  .tabs-field__tabs {
+    background: var(--theme-elevation-100);
+    border-bottom-color: var(--theme-elevation-300);
+  }
+}
