@@ -27,8 +27,7 @@ function TeamMemberCard({ member }: { member: TeamMember }) {
             alt={imageAlt}
             width={400}
             height={400}
-            priority={true}
-            unoptimized
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             className="absolute inset-0 w-full h-full object-cover"
             onError={() => setImageError(true)}
           />

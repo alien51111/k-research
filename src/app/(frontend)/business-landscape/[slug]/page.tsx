@@ -1,5 +1,8 @@
 "use client";
 
+// Force dynamic rendering since this page relies on client-side fetching
+export const dynamic = "force-dynamic";
+
 import Link from "next/link";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
@@ -304,8 +307,8 @@ export default function BusinessLandscapeDetailPage() {
   // Handle attachments
   const attachments = issue.attachments
     ? issue.attachments.filter(
-        (attachment): attachment is Document => typeof attachment !== "string"
-      )
+      (attachment): attachment is Document => typeof attachment !== "string"
+    )
     : [];
 
   // Determine text direction for content only
@@ -376,9 +379,8 @@ export default function BusinessLandscapeDetailPage() {
             {/* Left Column: Content */}
             <div className="order-2 lg:order-1 lg:col-span-3">
               <motion.div
-                className={`flex flex-col ${
-                  titleDirection === "rtl" ? "items-end" : "items-start"
-                }`}
+                className={`flex flex-col ${titleDirection === "rtl" ? "items-end" : "items-start"
+                  }`}
                 variants={stagger}
                 initial="initial"
                 animate="animate"
@@ -386,9 +388,8 @@ export default function BusinessLandscapeDetailPage() {
                 <motion.div className="mb-4" variants={fadeInUp}>
                   <button
                     onClick={() => router.back()}
-                    className={`cursor-pointer inline-flex items-center text-kapita-1 hover:underline group ${
-                      titleDirection === "rtl" ? "flex-row-reverse" : ""
-                    }`}
+                    className={`cursor-pointer inline-flex items-center text-kapita-1 hover:underline group ${titleDirection === "rtl" ? "flex-row-reverse" : ""
+                      }`}
                   >
                     {titleDirection === "rtl" ? (
                       <motion.svg
@@ -628,7 +629,7 @@ export default function BusinessLandscapeDetailPage() {
                                       {/* PDF Preview/Icon Section */}
                                       <div className="flex-shrink-0 w-full lg:w-32">
                                         {isMediaObject(article.featuredImage) &&
-                                        article.featuredImage.url ? (
+                                          article.featuredImage.url ? (
                                           <div className="relative w-full aspect-[4/3] lg:aspect-square overflow-hidden rounded-xl shadow-md">
                                             <Image
                                               src={article.featuredImage.url}
@@ -671,11 +672,11 @@ export default function BusinessLandscapeDetailPage() {
                                           <div className="flex-1 min-w-0 pr-4">
                                             <h3 className="text-xl font-bold text-gray-900 break-words leading-tight group-hover:text-red-600 transition-colors duration-200">
                                               {article.mainPdf &&
-                                              typeof article.mainPdf ===
+                                                typeof article.mainPdf ===
                                                 "object"
                                                 ? article.mainPdf.title ||
-                                                  article.mainPdf.filename ||
-                                                  "PDF Article"
+                                                article.mainPdf.filename ||
+                                                "PDF Article"
                                                 : "PDF Article"}
                                             </h3>
                                           </div>
@@ -734,7 +735,7 @@ export default function BusinessLandscapeDetailPage() {
                                           )}
                                           {article.mainPdf &&
                                             typeof article.mainPdf ===
-                                              "object" &&
+                                            "object" &&
                                             article.mainPdf.filesize && (
                                               <span className="flex items-center">
                                                 <svg
@@ -777,7 +778,7 @@ export default function BusinessLandscapeDetailPage() {
                                                 if (
                                                   article.mainPdf &&
                                                   typeof article.mainPdf ===
-                                                    "object"
+                                                  "object"
                                                 ) {
                                                   const document =
                                                     article.mainPdf as Document;
@@ -851,7 +852,7 @@ export default function BusinessLandscapeDetailPage() {
                                 >
                                   <div className="flex flex-col md:flex-row items-start md:space-x-4 space-y-3 md:space-y-0">
                                     {isMediaObject(article.featuredImage) &&
-                                    article.featuredImage.url ? (
+                                      article.featuredImage.url ? (
                                       <div className="flex-shrink-0 w-full md:w-28 aspect-video md:aspect-square relative overflow-hidden">
                                         <Image
                                           src={article.featuredImage.url}
@@ -1140,9 +1141,9 @@ export default function BusinessLandscapeDetailPage() {
                                   <span>
                                     {attachment.filesize
                                       ? `${(
-                                          attachment.filesize /
-                                          (1024 * 1024)
-                                        ).toFixed(1)} MB`
+                                        attachment.filesize /
+                                        (1024 * 1024)
+                                      ).toFixed(1)} MB`
                                       : "Unknown size"}
                                   </span>
                                 </span>
@@ -1361,7 +1362,7 @@ export default function BusinessLandscapeDetailPage() {
                     >
                       <div className="aspect-[3/4] bg-gray-200 relative overflow-hidden">
                         {isMediaObject(relatedIssue.coverImage) &&
-                        relatedIssue.coverImage.url ? (
+                          relatedIssue.coverImage.url ? (
                           <Image
                             src={relatedIssue.coverImage.url}
                             alt={

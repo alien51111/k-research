@@ -159,7 +159,8 @@ export default function HeroSlider() {
                   alt={slide.title}
                   fill
                   priority
-                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  fetchPriority="high"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 75vw, 50vw"
                   className="object-cover"
                 />
               </div>

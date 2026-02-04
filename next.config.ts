@@ -4,17 +4,15 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   images: {
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048], // Removed 3840
-    formats: ['image/avif', 'image/webp'],
+    formats: ["image/avif", "image/webp"],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920], // Cap at 1920px
+    minimumCacheTTL: 31536000, // Force aggressive Vercel caching
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "storage.googleapis.com",
-        port: "",
-        pathname: "/**",
+        hostname: "**",
       },
     ],
-    domains: ["localhost", "127.0.0.1", "storage.googleapis.com"],
   },
   webpack: (config, { dev }) => {
     // Suppress Sass deprecation warnings from third-party packages during build

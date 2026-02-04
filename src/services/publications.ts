@@ -1,5 +1,15 @@
 import type { ResearchArticle, ReportArticle } from "@/types";
 
+// Helper to determine API base URL
+// On client: use relative URL to avoid CORS and mixed content issues
+// On server: use absolute URL from env var
+const getApiBaseUrl = () => {
+  if (typeof window !== "undefined") {
+    return "";
+  }
+  return process.env.NEXT_PUBLIC_API_URL || "https://research.kapita.iq";
+};
+
 // 🚀 PERFORMANCE OPTIMIZATION: Cache category IDs to avoid repeated lookups
 // Categories rarely change, so we can cache them in memory
 const categoryCache = new Map<string, string>();
@@ -27,8 +37,7 @@ async function getCategoryId(categorySlug: string): Promise<string | null> {
   }
 
   try {
-    const baseUrl =
-      process.env.NEXT_PUBLIC_API_URL || "https://research.kapita.iq/";
+    const baseUrl = getApiBaseUrl();
 
     // 🚀 OPTIMIZED: Only fetch needed fields to reduce payload
     const response = await fetch(
@@ -58,8 +67,7 @@ async function getCategoryId(categorySlug: string): Promise<string | null> {
 
 export async function getPublications(): Promise<ResearchArticle[]> {
   try {
-    const baseUrl =
-      process.env.NEXT_PUBLIC_API_URL || "https://research.kapita.iq/";
+    const baseUrl = getApiBaseUrl();
     const response = await fetch(
       `${baseUrl}/api/publications?depth=2&where[status][equals]=published`
     );
@@ -105,13 +113,12 @@ export async function getPublicationsPaginated(
   hasPrevPage: boolean;
 }> {
   try {
-    const baseUrl =
-      process.env.NEXT_PUBLIC_API_URL || "https://research.kapita.iq/";
+    const baseUrl = getApiBaseUrl();
 
     // Sector mapping (same as business landscape)
     const sectorMapping: { [key: string]: string } = {
       "Retail & E-commerce": "retail-ecommerce",
-      "Telecom & Technology": "telecom-technology", 
+      "Telecom & Technology": "telecom-technology",
       "Banking & Financial Services": "banking-financial",
       "Healthcare & Pharma": "healthcare-pharma",
       "Energy & Oil/Gas": "energy-oil-gas",
@@ -153,10 +160,10 @@ export async function getPublicationsPaginated(
       const sectorValues = sectors
         .map(sector => sectorMapping[sector])
         .filter(Boolean);
-      
+
       filteredDocs = filteredDocs.filter((publication: ResearchArticle) => {
         const publicationSectors = (publication as unknown as { sectors?: string[] }).sectors || [];
-        return sectorValues.some(sectorValue => 
+        return sectorValues.some(sectorValue =>
           publicationSectors.includes(sectorValue)
         );
       });
@@ -196,8 +203,7 @@ export async function getPublicationBySlug(
   slug: string
 ): Promise<ResearchArticle | null> {
   try {
-    const baseUrl =
-      process.env.NEXT_PUBLIC_API_URL || "https://research.kapita.iq/";
+    const baseUrl = getApiBaseUrl();
     const response = await fetch(
       `${baseUrl}/api/publications?where[slug][equals]=${slug}&depth=2`
     );
@@ -229,8 +235,7 @@ export async function getPublicationBySlug(
  */
 export async function getLatestResearch(): Promise<ResearchArticle[]> {
   try {
-    const baseUrl =
-      process.env.NEXT_PUBLIC_API_URL || "https://research.kapita.iq/";
+    const baseUrl = getApiBaseUrl();
 
     // 🚀 OPTIMIZED: Use cached category lookup
     const researchCategoryId = await getCategoryId("research");
@@ -275,8 +280,7 @@ export async function getLatestResearch(): Promise<ResearchArticle[]> {
  */
 export async function getLatestReports(): Promise<ReportArticle[]> {
   try {
-    const baseUrl =
-      process.env.NEXT_PUBLIC_API_URL || "https://research.kapita.iq/";
+    const baseUrl = getApiBaseUrl();
 
     // 🚀 OPTIMIZED: Use cached category lookup
     const reportCategoryId = await getCategoryId("report");

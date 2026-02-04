@@ -80,6 +80,7 @@ export default function FeaturedServices() {
                     src={service.thumbnail.url}
                     alt={service.title}
                     fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1210px) 50vw, 33vw"
                     className="object-cover"
                   />
                 </div>

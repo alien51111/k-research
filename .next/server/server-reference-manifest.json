@@ -1,5 +1,28 @@
 {
-  "node": {},
+  "node": {
+    "00fa778f95b6d65112770c4bf79be86882acb7e302": {
+      "workers": {
+        "app/(frontend)/about/page": {
+          "moduleId": "(action-browser)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22%2FUsers%2Falien%2FDesktop%2Fkt-kapita-research-website%2Fsrc%2Fservices%2FaboutPage.ts%22%2C%5B%7B%22id%22%3A%2200fa778f95b6d65112770c4bf79be86882acb7e302%22%2C%22exportedName%22%3A%22getAboutPageDataWithFallback%22%7D%2C%7B%22id%22%3A%2200fcdbeb27d97e838a9c261007709bbf2be18158ae%22%2C%22exportedName%22%3A%22getAboutPageData%22%7D%5D%5D%5D&__client_imported__=true!",
+          "async": true
+        }
+      },
+      "layer": {
+        "app/(frontend)/about/page": "action-browser"
+      }
+    },
+    "00fcdbeb27d97e838a9c261007709bbf2be18158ae": {
+      "workers": {
+        "app/(frontend)/about/page": {
+          "moduleId": "(action-browser)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22%2FUsers%2Falien%2FDesktop%2Fkt-kapita-research-website%2Fsrc%2Fservices%2FaboutPage.ts%22%2C%5B%7B%22id%22%3A%2200fa778f95b6d65112770c4bf79be86882acb7e302%22%2C%22exportedName%22%3A%22getAboutPageDataWithFallback%22%7D%2C%7B%22id%22%3A%2200fcdbeb27d97e838a9c261007709bbf2be18158ae%22%2C%22exportedName%22%3A%22getAboutPageData%22%7D%5D%5D%5D&__client_imported__=true!",
+          "async": true
+        }
+      },
+      "layer": {
+        "app/(frontend)/about/page": "action-browser"
+      }
+    }
+  },
   "edge": {},
   "encryptionKey": "8F40osGrCDdOD7diyErynnxTEQTAMlzvzsQwKWl8M0E="
 }

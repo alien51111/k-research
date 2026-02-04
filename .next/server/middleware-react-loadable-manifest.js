@@ -1,1 +1,1 @@
-self.__REACT_LOADABLE_MANIFEST="{}"
+self.__REACT_LOADABLE_MANIFEST="{\"components/ClientTransitionWrapper.tsx -> @/components/PageTransition\":{\"id\":\"components/ClientTransitionWrapper.tsx -> @/components/PageTransition\",\"files\":[\"static/chunks/_app-pages-browser_src_components_PageTransition_tsx.js\"]}}"

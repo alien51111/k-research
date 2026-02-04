@@ -1,5 +1,8 @@
 "use client";
 
+// Force dynamic rendering since this page relies on client-side fetching
+export const dynamic = "force-dynamic";
+
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import type { ResearchArticle } from "@/types";
@@ -266,6 +269,7 @@ export default function Publications() {
                           src={item.thumbnail.url}
                           alt={item.title}
                           fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                           className="object-cover transition-transform duration-700 ease-in-out group-hover:scale-110"
                         />
                       ) : (

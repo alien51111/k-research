@@ -3,6 +3,16 @@ import type {
   BusinessLandscapeArticle,
 } from "@/payload-types";
 
+// Helper to determine API base URL
+// On client: use relative URL to avoid CORS and mixed content issues
+// On server: use absolute URL from env var
+const getApiBaseUrl = () => {
+  if (typeof window !== "undefined") {
+    return "";
+  }
+  return process.env.NEXT_PUBLIC_API_URL || "https://research.kapita.iq";
+};
+
 export interface BusinessLandscapeIssuesPaginatedResponse {
   docs: BusinessLandscapeIssue[];
   totalDocs: number;
@@ -28,8 +38,7 @@ export async function getBusinessLandscapeIssues(): Promise<
   BusinessLandscapeIssue[]
 > {
   try {
-    const baseUrl =
-      process.env.NEXT_PUBLIC_API_URL || "https://research.kapita.iq/";
+    const baseUrl = getApiBaseUrl();
     const response = await fetch(
       `${baseUrl}/api/business_landscape_issues?depth=2&where[status][equals]=published`
     );
@@ -39,14 +48,14 @@ export async function getBusinessLandscapeIssues(): Promise<
       );
     }
     const data = await response.json();
-    
+
     // Sort by issue number in descending order (highest first)
     const sortedDocs = data.docs.sort((a: BusinessLandscapeIssue, b: BusinessLandscapeIssue) => {
       const aNumber = parseInt(a.issueNumber) || 0;
       const bNumber = parseInt(b.issueNumber) || 0;
       return bNumber - aNumber; // Descending order (highest first)
     });
-    
+
     return sortedDocs;
   } catch (error) {
     console.error("Error fetching business landscape issues:", error);
@@ -59,8 +68,7 @@ export async function getBusinessLandscapeIssuesPaginated(
 ): Promise<BusinessLandscapeIssuesPaginatedResponse> {
   try {
     const { page = 1, limit = 8, search, tags, sectors } = params;
-    const baseUrl =
-      process.env.NEXT_PUBLIC_API_URL || "https://research.kapita.iq/";
+    const baseUrl = getApiBaseUrl();
 
     // Build query parameters - remove sort from API call, we'll sort client-side
     const queryParams = new URLSearchParams({
@@ -85,22 +93,12 @@ export async function getBusinessLandscapeIssuesPaginated(
     const data = await response.json();
     let filteredDocs = data.docs;
 
-    // Debug: Log what we received
-    console.log('📊 API Response:', {
-      totalDocs: filteredDocs.length,
-      firstDocHasSectors: filteredDocs[0]?.sectors ? 'YES' : 'NO',
-      firstDocSectors: filteredDocs[0]?.sectors,
-      requestedSectors: sectors
-    });
-
     // Apply sectors filtering
     if (sectors && sectors.length > 0) {
-      console.log('🎯 Filtering by sectors:', sectors);
-      
       // Map sector display names to their API values
       const sectorMapping: { [key: string]: string } = {
         "Retail & E-commerce": "retail-ecommerce",
-        "Telecom & Technology": "telecom-technology", 
+        "Telecom & Technology": "telecom-technology",
         "Banking & Financial Services": "banking-financial",
         "Healthcare & Pharma": "healthcare-pharma",
         "Energy & Oil/Gas": "energy-oil-gas",
@@ -110,36 +108,25 @@ export async function getBusinessLandscapeIssuesPaginated(
         "Tourism": "tourism",
         "Automotive": "automotive"
       };
-      
+
       const sectorValues = sectors
         .map(sector => sectorMapping[sector])
         .filter(Boolean); // Remove any undefined values
-      
-      console.log('🔄 Mapped to API values:', sectorValues);
-      
-      const beforeCount = filteredDocs.length;
+
       filteredDocs = filteredDocs.filter((issue: BusinessLandscapeIssue) => {
         // Check if issue has sectors field and if any selected sector matches
         const issueSectors = issue.sectors || [];
-        const matches = sectorValues.some(sectorValue => 
+        const matches = sectorValues.some(sectorValue =>
           issueSectors.includes(sectorValue as typeof issueSectors[0])
         );
-        
-        console.log(`📝 Issue "${issue.title}":`, {
-          sectors: issueSectors,
-          matches: matches
-        });
-        
         return matches;
       });
-      
-      console.log(`✅ Filtering result: ${beforeCount} → ${filteredDocs.length} issues`);
     }
 
     // Apply tag filtering
     if (tags && tags.length > 0) {
       filteredDocs = filteredDocs.filter((issue: BusinessLandscapeIssue) =>
-        issue.tags?.some((tag: string | { name: string }) => 
+        issue.tags?.some((tag: string | { name: string }) =>
           tags.includes(typeof tag === 'string' ? tag : tag.name)
         )
       );
@@ -203,8 +190,7 @@ export async function getBusinessLandscapeIssueBySlug(
   slug: string
 ): Promise<BusinessLandscapeIssue | null> {
   try {
-    const baseUrl =
-      process.env.NEXT_PUBLIC_API_URL || "https://research.kapita.iq/";
+    const baseUrl = getApiBaseUrl();
 
     const response = await fetch(
       `${baseUrl}/api/business_landscape_issues?where[slug][equals]=${encodeURIComponent(
@@ -235,8 +221,7 @@ export async function getBusinessLandscapeArticlesByIssue(
   issueId: string
 ): Promise<BusinessLandscapeArticle[]> {
   try {
-    const baseUrl =
-      process.env.NEXT_PUBLIC_API_URL || "https://research.kapita.iq/";
+    const baseUrl = getApiBaseUrl();
 
     const response = await fetch(
       `${baseUrl}/api/business_landscape_issues/${issueId}?depth=3`
@@ -287,8 +272,7 @@ export async function getBusinessLandscapeArticleBySlug(
   articleSlug: string
 ): Promise<BusinessLandscapeArticle | null> {
   try {
-    const baseUrl =
-      process.env.NEXT_PUBLIC_API_URL || "https://research.kapita.iq/";
+    const baseUrl = getApiBaseUrl();
 
     // Step 1: Get the article directly by slug (only for content articles)
     const articleResponse = await fetch(
@@ -356,8 +340,7 @@ export async function getAllBusinessLandscapeArticles(): Promise<
   BusinessLandscapeArticle[]
 > {
   try {
-    const baseUrl =
-      process.env.NEXT_PUBLIC_API_URL || "https://research.kapita.iq/";
+    const baseUrl = getApiBaseUrl();
 
     const response = await fetch(
       `${baseUrl}/api/business_landscape_articles?where[status][equals]=published&depth=2&sort=-publishedAt`

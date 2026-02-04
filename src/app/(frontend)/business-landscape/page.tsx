@@ -1,5 +1,8 @@
 "use client";
 
+// Force dynamic rendering since this page relies on client-side fetching
+export const dynamic = "force-dynamic";
+
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -176,28 +179,28 @@ export default function BusinessLandscape() {
   const normalized = inputTerm.trim().toLowerCase();
   const liveFiltered = normalized
     ? allIssues.filter((iss) => {
-        const title = iss.title?.toLowerCase() || "";
-        const desc = iss.description?.toLowerCase() || "";
-        const tags = (iss.tags || [])
-          .map((t) => (typeof t === "string" ? t : t?.name || ""))
-          .join(" ")
-          .toLowerCase();
-        const num =
-          iss.issueNumber?.toLowerCase?.() || String(iss.issueNumber || "");
-        // Apply sector filter client-side too for live view
-        const sectorOk =
-          selectedSectors.length === 0 ||
-          selectedSectors.some((s) =>
-            `${title} ${desc} ${tags}`.includes(s.toLowerCase())
-          );
-        return (
-          sectorOk &&
-          (title.includes(normalized) ||
-            desc.includes(normalized) ||
-            tags.includes(normalized) ||
-            num.includes(normalized))
+      const title = iss.title?.toLowerCase() || "";
+      const desc = iss.description?.toLowerCase() || "";
+      const tags = (iss.tags || [])
+        .map((t) => (typeof t === "string" ? t : t?.name || ""))
+        .join(" ")
+        .toLowerCase();
+      const num =
+        iss.issueNumber?.toLowerCase?.() || String(iss.issueNumber || "");
+      // Apply sector filter client-side too for live view
+      const sectorOk =
+        selectedSectors.length === 0 ||
+        selectedSectors.some((s) =>
+          `${title} ${desc} ${tags}`.includes(s.toLowerCase())
         );
-      })
+      return (
+        sectorOk &&
+        (title.includes(normalized) ||
+          desc.includes(normalized) ||
+          tags.includes(normalized) ||
+          num.includes(normalized))
+      );
+    })
     : [];
 
   const suggestions = normalized ? liveFiltered.slice(0, 6) : [];
@@ -432,12 +435,15 @@ export default function BusinessLandscape() {
                 >
                   {/* Magazine Cover Image */}
                   {latestIssue &&
-                  isMediaObject(latestIssue.coverImage) &&
-                  latestIssue.coverImage.url ? (
+                    isMediaObject(latestIssue.coverImage) &&
+                    latestIssue.coverImage.url ? (
                     <Image
                       src={latestIssue.coverImage.url}
                       alt={latestIssue.coverImage.alt || latestIssue.title}
                       fill
+                      priority
+                      fetchPriority="high"
+                      sizes="(max-width: 1024px) 100vw, 320px"
                       className="object-cover"
                     />
                   ) : (
@@ -652,11 +658,10 @@ export default function BusinessLandscape() {
                     <motion.button
                       key={sector}
                       onClick={() => toggleSector(sector)}
-                      className={`px-3 py-1 text-sm transition shadow-sm ${
-                        selectedSectors.includes(sector)
-                          ? "bg-kapita-1 text-white"
-                          : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
-                      }`}
+                      className={`px-3 py-1 text-sm transition shadow-sm ${selectedSectors.includes(sector)
+                        ? "bg-kapita-1 text-white"
+                        : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
+                        }`}
                       whileHover={{ scale: 1.05, y: -1 }}
                       whileTap={{ scale: 0.95 }}
                     >
@@ -699,9 +704,8 @@ export default function BusinessLandscape() {
             if (dataset.length > 0) {
               return (
                 <div
-                  className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 ${
-                    isFetching && !showingLive ? "opacity-70" : "opacity-100"
-                  }`}
+                  className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 ${isFetching && !showingLive ? "opacity-70" : "opacity-100"
+                    }`}
                 >
                   {dataset.map((issue, index) => {
                     const titleDirection = getTextDirection(issue.title);
@@ -714,9 +718,9 @@ export default function BusinessLandscape() {
                       : issue.title;
                     const highlightedDesc = showHighlight
                       ? getHighlighted(
-                          truncateText(issue.description || ""),
-                          inputTerm
-                        )
+                        truncateText(issue.description || ""),
+                        inputTerm
+                      )
                       : truncateText(issue.description || "");
 
                     return (
@@ -733,11 +737,12 @@ export default function BusinessLandscape() {
                         >
                           <div className="aspect-[2/3] bg-gray-200 relative overflow-hidden">
                             {issue.coverImage &&
-                            isMediaObject(issue.coverImage) ? (
+                              isMediaObject(issue.coverImage) ? (
                               <Image
                                 src={issue.coverImage.url || ""}
                                 alt={issue.coverImage.alt || issue.title}
                                 fill
+                                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
                                 className="object-cover transition-transform duration-700 ease-in-out group-hover:scale-110"
                               />
                             ) : (
