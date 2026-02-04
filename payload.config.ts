@@ -54,6 +54,13 @@ const mediaCollection: CollectionConfig = {
         height: undefined,
         position: "centre",
       },
+      {
+        name: "hero",
+        width: 1920,
+        height: 1080,
+        crop: "attention",
+        position: "centre",
+      },
     ],
     // 3. Automatically resize the "original" if it's too huge
     resizeOptions: {

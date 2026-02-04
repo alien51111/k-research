@@ -67,11 +67,10 @@ export default function Navbar() {
   return (
     <>
       <nav
-        className={`fixed top-0 w-full z-[999] transition-all duration-500 ${
-          isMounted && isScrolled
+        className={`fixed top-0 w-full z-[999] transition-all duration-500 ${isMounted && isScrolled
             ? "bg-white/95 backdrop-blur-md shadow-xl border-b border-gray-100"
             : "bg-white/90 backdrop-blur-sm shadow-sm"
-        }`}
+          }`}
       >
         <div className="container mx-auto px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 2xl:px-16">
           <div className="flex items-center justify-between h-20">
@@ -87,6 +86,7 @@ export default function Navbar() {
                   alt="Kapita Logo"
                   width={120}
                   height={60}
+                  priority
                   className="h-12 w-auto transition-all duration-300 hover:opacity-80"
                 />
               </Link>
@@ -104,22 +104,20 @@ export default function Navbar() {
                     {link.href === "/contact" ? (
                       <Link
                         href={link.href}
-                        className={`px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${
-                          isActive(link.href)
+                        className={`px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${isActive(link.href)
                             ? "bg-primary text-white shadow-lg shadow-primary/25"
                             : "bg-primary text-white hover:bg-primary-hover shadow-md hover:shadow-lg hover:shadow-primary/25"
-                        }`}
+                          }`}
                       >
                         {link.label}
                       </Link>
                     ) : (
                       <Link
                         href={link.href}
-                        className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 relative group ${
-                          isActive(link.href)
+                        className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 relative group ${isActive(link.href)
                             ? "text-primary bg-primary/10"
                             : "text-gray-700 hover:text-primary hover:bg-primary/5"
-                        }`}
+                          }`}
                       >
                         {link.label}
                         {isActive(link.href) && (
@@ -143,9 +141,8 @@ export default function Navbar() {
             {/* Right side spacer for mobile menu button */}
             <div className="flex-shrink-0 lg:hidden">
               <button
-                className={`text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 rounded-xl p-2 transition-all duration-300 ${
-                  isMenuOpen ? "bg-gray-100" : "hover:bg-gray-100"
-                }`}
+                className={`text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 rounded-xl p-2 transition-all duration-300 ${isMenuOpen ? "bg-gray-100" : "hover:bg-gray-100"
+                  }`}
                 onClick={toggleMenu}
                 aria-label="Toggle menu"
                 aria-expanded={isMenuOpen}
@@ -236,13 +233,12 @@ export default function Navbar() {
                     <Link
                       href={link.href}
                       onClick={() => setIsMenuOpen(false)}
-                      className={`text-lg font-medium transition-all duration-300 px-6 py-4 inline-block rounded-2xl w-full max-w-xs ${
-                        link.href === "/contact"
+                      className={`text-lg font-medium transition-all duration-300 px-6 py-4 inline-block rounded-2xl w-full max-w-xs ${link.href === "/contact"
                           ? "bg-primary text-white shadow-lg shadow-primary/25"
                           : isActive(link.href)
                             ? "text-primary bg-primary/10 font-semibold"
                             : "text-gray-700 hover:text-primary hover:bg-primary/5"
-                      }`}
+                        }`}
                     >
                       {link.label}
                     </Link>

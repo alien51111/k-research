@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, EffectFade, Navigation, Pagination } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
@@ -150,15 +151,21 @@ export default function HeroSlider() {
               style={{ backgroundColor: slide.backgroundColor }}
             >
               <div
-                className={`w-full h-[50%] lg:h-full lg:w-1/2 bg-cover bg-center ${
-                  slide.imagePosition === "right" ? "lg:order-2" : "lg:order-1"
-                }`}
-                style={{ backgroundImage: `url(${slide.image.url})` }}
-              />
+                className={`relative w-full h-[50%] lg:h-full lg:w-1/2 overflow-hidden ${slide.imagePosition === "right" ? "lg:order-2" : "lg:order-1"
+                  }`}
+              >
+                <Image
+                  src={slide.image.url}
+                  alt={slide.title}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              </div>
               <div
-                className={`w-full h-[50%] lg:h-full lg:w-1/2 ${
-                  slide.imagePosition === "right" ? "lg:order-1" : "lg:order-2"
-                }`}
+                className={`w-full h-[50%] lg:h-full lg:w-1/2 ${slide.imagePosition === "right" ? "lg:order-1" : "lg:order-2"
+                  }`}
                 style={{ backgroundColor: slide.backgroundColor }}
               >
                 {/* small screen - This HTML structure is preserved exactly as your original */}
@@ -190,19 +197,17 @@ export default function HeroSlider() {
 
                   {/* Content small screen */}
                   <div
-                    className={`relative h-full flex items-center justify-center p-4 sm:p-6 lg:p-8 ${
-                      slide.contentPosition === "center"
-                        ? "items-center"
-                        : slide.contentPosition.includes("top")
-                          ? "items-start pt-8 sm:pt-12 lg:pt-16"
-                          : "items-end pb-8 sm:pb-12 lg:pb-16"
-                    } ${
-                      slide.contentPosition.includes("left")
+                    className={`relative h-full flex items-center justify-center p-4 sm:p-6 lg:p-8 ${slide.contentPosition === "center"
+                      ? "items-center"
+                      : slide.contentPosition.includes("top")
+                        ? "items-start pt-8 sm:pt-12 lg:pt-16"
+                        : "items-end pb-8 sm:pb-12 lg:pb-16"
+                      } ${slide.contentPosition.includes("left")
                         ? "justify-start"
                         : slide.contentPosition.includes("right")
                           ? "justify-end"
                           : "justify-center"
-                    }`}
+                      }`}
                   >
                     <div className="relative z-10">
                       <div
@@ -241,19 +246,17 @@ export default function HeroSlider() {
                 >
                   {/* Content large screen */}
                   <div
-                    className={`h-full flex items-center justify-center p-4 sm:p-6 lg:p-8 absolute ${
-                      slide.contentPosition === "center"
-                        ? "items-center"
-                        : slide.contentPosition.includes("top")
-                          ? "items-start pt-8 sm:pt-12 lg:pt-16"
-                          : "items-end pb-8 sm:pb-12 lg:pb-16"
-                    } ${
-                      slide.imagePosition.includes("left")
+                    className={`h-full flex items-center justify-center p-4 sm:p-6 lg:p-8 absolute ${slide.contentPosition === "center"
+                      ? "items-center"
+                      : slide.contentPosition.includes("top")
+                        ? "items-start pt-8 sm:pt-12 lg:pt-16"
+                        : "items-end pb-8 sm:pb-12 lg:pb-16"
+                      } ${slide.imagePosition.includes("left")
                         ? "right-0"
                         : slide.imagePosition.includes("right")
                           ? "left-0"
                           : "left-0"
-                    }`}
+                      }`}
                   >
                     <div className="relative z-10">
                       <div
@@ -286,11 +289,10 @@ export default function HeroSlider() {
                   </div>
                   {/* div for dots */}
                   <div
-                    className={`grid w-full lg:w-1/2 absolute h-full lg:pl-[60px] xl:pl-[68px] 2xl:pl-[84px] ${
-                      slide.imagePosition === "right"
-                        ? "lg:left-0"
-                        : "lg:right-0"
-                    }`}
+                    className={`grid w-full lg:w-1/2 absolute h-full lg:pl-[60px] xl:pl-[68px] 2xl:pl-[84px] ${slide.imagePosition === "right"
+                      ? "lg:left-0"
+                      : "lg:right-0"
+                      }`}
                     style={{
                       gridTemplateColumns: `repeat(${columns}, 1fr)`,
                       gridTemplateRows: `repeat(${rows}, 1fr)`,

@@ -142,7 +142,8 @@ export default function Page() {
                         alt={client.logo.alt || client.name}
                         width={120}
                         height={120}
-                        className="object-contain filter  max-w-full max-h-full"
+                        sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 16vw"
+                        className="object-contain filter max-w-full max-h-full"
                       />
                     </div>
                   </a>
@@ -154,7 +155,8 @@ export default function Page() {
                         alt={client.logo.alt || client.name}
                         width={120}
                         height={120}
-                        className="object-contain filter  max-w-full max-h-full"
+                        sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 16vw"
+                        className="object-contain filter max-w-full max-h-full"
                       />
                     </div>
                   </div>

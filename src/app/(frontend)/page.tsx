@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 
 // Import Swiper styles
 import "swiper/css";
@@ -8,19 +9,30 @@ import "swiper/css/effect-fade";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 
-// Import components with real data
+// Critical above-the-fold imports (loaded immediately)
 import LatestReports from "@/components/LatestReports";
 import LatestResearch from "@/components/LatestResearch";
 import HeroSlider from "@/components/HeroSlider";
-
-// Import home sections
 import CoreServicesSection from "@/components/sections/home/CoreServicesSection";
 import StatsSection from "@/components/sections/home/StatsSection";
-// import MarketIntelligenceSection from "@/components/sections/home/MarketIntelligenceSection";
-import TestimonialsSection from "@/components/sections/home/TestimonialsSection";
-import NewsletterSection from "@/components/sections/home/NewsletterSection";
-import ClientLogosSection from "@/components/sections/home/ClientLogosSection";
-import CTASection from "@/components/sections/home/CTASection";
+
+// Below-fold dynamic imports (reduces initial bundle for better TBT)
+const TestimonialsSection = dynamic(
+  () => import("@/components/sections/home/TestimonialsSection"),
+  { ssr: true }
+);
+const NewsletterSection = dynamic(
+  () => import("@/components/sections/home/NewsletterSection"),
+  { ssr: true }
+);
+const ClientLogosSection = dynamic(
+  () => import("@/components/sections/home/ClientLogosSection"),
+  { ssr: true }
+);
+const CTASection = dynamic(
+  () => import("@/components/sections/home/CTASection"),
+  { ssr: true }
+);
 
 /**
  * 🚀 PERFORMANCE OPTIMIZED Homepage

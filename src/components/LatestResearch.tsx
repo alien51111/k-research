@@ -214,6 +214,7 @@ export default function LatestResearch() {
                       src={item.thumbnail.url}
                       alt={item.title}
                       fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       className="object-cover transform group-hover:scale-110 transition-transform duration-500"
                     />
                   ) : (
