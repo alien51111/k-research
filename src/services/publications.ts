@@ -114,31 +114,41 @@ export async function getPublicationsPaginated(
 }> {
   try {
     const baseUrl = getApiBaseUrl();
+    const hasSectors = sectors && sectors.length > 0;
 
-    // Sector mapping (same as business landscape)
-    const sectorMapping: { [key: string]: string } = {
-      "Retail & E-commerce": "retail-ecommerce",
-      "Telecom & Technology": "telecom-technology",
-      "Banking & Financial Services": "banking-financial",
-      "Healthcare & Pharma": "healthcare-pharma",
-      "Energy & Oil/Gas": "energy-oil-gas",
-      "FMCG": "fmcg",
-      "Real Estate & Construction": "real-estate-construction",
-      "Education & Training": "education-training",
-      "Tourism": "tourism",
-      "Automotive": "automotive"
-    };
-
-    // Build query parameters - fetch all and filter client-side for sectors
+    // Use a simpler query if no sectors
     const params = new URLSearchParams({
-      depth: "3",
-      page: "1",
-      limit: "1000", // Get all to filter client-side
-      sort: "-publishedAt",
+      depth: "2",
       "where[status][equals]": "published",
+      sort: "-publishedAt",
     });
 
-    // Add search filter if provided (still server-side)
+    if (!hasSectors) {
+      // FAST PATH: Let API handle pagination and search directly
+      params.append("page", page.toString());
+      params.append("limit", limit.toString());
+      if (search && search.trim()) {
+        params.append("where[or][0][title][contains]", search.trim());
+        params.append("where[or][1][description][contains]", search.trim());
+      }
+
+      const response = await fetch(`${baseUrl}/api/publications?${params}`);
+      if (!response.ok) throw new Error(`API error: ${response.status}`);
+      const data = await response.json();
+
+      return {
+        docs: data.docs,
+        totalDocs: data.totalDocs,
+        totalPages: data.totalPages,
+        page: data.page,
+        limit: data.limit,
+        hasNextPage: data.hasNextPage,
+        hasPrevPage: data.hasPrevPage,
+      };
+    }
+
+    // SLOW PATH: Sectors need client-side filtering (unless we implement API sector filtering)
+    params.append("limit", "100"); // Reduce from 1000 for performance
     if (search && search.trim()) {
       params.append("where[or][0][title][contains]", search.trim());
       params.append("where[or][1][description][contains]", search.trim());
@@ -155,26 +165,36 @@ export async function getPublicationsPaginated(
     const data = await response.json();
     let filteredDocs = data.docs;
 
-    // Apply sectors filtering client-side
-    if (sectors && sectors.length > 0) {
-      const sectorValues = sectors
-        .map(sector => sectorMapping[sector])
-        .filter(Boolean);
+    // Sector mapping
+    const sectorMapping: { [key: string]: string } = {
+      "Retail & E-commerce": "retail-ecommerce",
+      "Telecom & Technology": "telecom-technology",
+      "Banking & Financial Services": "banking-financial",
+      "Healthcare & Pharma": "healthcare-pharma",
+      "Energy & Oil/Gas": "energy-oil-gas",
+      "FMCG": "fmcg",
+      "Real Estate & Construction": "real-estate-construction",
+      "Education & Training": "education-training",
+      "Tourism": "tourism",
+      "Automotive": "automotive"
+    };
 
-      filteredDocs = filteredDocs.filter((publication: ResearchArticle) => {
-        const publicationSectors = (publication as unknown as { sectors?: string[] }).sectors || [];
-        return sectorValues.some(sectorValue =>
-          publicationSectors.includes(sectorValue)
-        );
-      });
-    }
+    const sectorValues = sectors!
+      .map(sector => sectorMapping[sector])
+      .filter(Boolean);
 
-    // Apply pagination client-side
+    filteredDocs = filteredDocs.filter((publication: ResearchArticle) => {
+      const publicationSectors = (publication as unknown as { sectors?: string[] }).sectors || [];
+      return sectorValues.some(sectorValue =>
+        publicationSectors.includes(sectorValue)
+      );
+    });
+
+    // Apply pagination
     const totalDocs = filteredDocs.length;
     const totalPages = Math.ceil(totalDocs / limit);
     const startIndex = (page - 1) * limit;
-    const endIndex = startIndex + limit;
-    const paginatedDocs = filteredDocs.slice(startIndex, endIndex);
+    const paginatedDocs = filteredDocs.slice(startIndex, startIndex + limit);
 
     return {
       docs: paginatedDocs,

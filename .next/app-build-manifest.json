@@ -48,6 +48,22 @@
       "static/chunks/main-app.js",
       "static/css/app/_not-found/page.css",
       "static/chunks/app/_not-found/page.js"
+    ],
+    "/(frontend)/business-landscape/loading": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/(frontend)/business-landscape/loading.js"
+    ],
+    "/(frontend)/publications/loading": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/(frontend)/publications/loading.js"
+    ],
+    "/(frontend)/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/css/app/(frontend)/page.css",
+      "static/chunks/app/(frontend)/page.js"
     ]
   }
 }

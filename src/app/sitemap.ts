@@ -103,25 +103,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   if (payload) {
     const results = await Promise.allSettled([
-        payload.find({
-          collection: "publications",
-          where: { status: { equals: "published" } },
-          limit: 1000,
-        }),
-        payload.find({
-          collection: "business_landscape_issues",
-          where: { status: { equals: "published" } },
-          limit: 1000,
-        }),
-        payload.find({
-          collection: "business_landscape_articles",
-          where: {
-            status: { equals: "published" },
-            articleType: { equals: "content" },
-          },
-          limit: 1000,
-        }),
-      ]);
+      payload.find({
+        collection: "publications",
+        where: { status: { equals: "published" } },
+        limit: 1000,
+        select: { slug: true, updatedAt: true },
+      }),
+      payload.find({
+        collection: "business_landscape_issues",
+        where: { status: { equals: "published" } },
+        limit: 1000,
+        select: { slug: true, updatedAt: true, articles: true },
+      }),
+      payload.find({
+        collection: "business_landscape_articles",
+        where: {
+          status: { equals: "published" },
+          articleType: { equals: "content" },
+        },
+        limit: 1000,
+        select: { slug: true, updatedAt: true },
+      }),
+    ]);
 
     publications = results[0];
     businessLandscapeIssues = results[1];

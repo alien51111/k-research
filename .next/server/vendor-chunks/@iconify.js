@@ -11,6 +11,101 @@ exports.id = "vendor-chunks/@iconify";
 exports.ids = ["vendor-chunks/@iconify"];
 exports.modules = {
 
+/***/ "(rsc)/./node_modules/@iconify/react/dist/iconify.js":
+/*!*****************************************************!*\
+  !*** ./node_modules/@iconify/react/dist/iconify.js ***!
+  \*****************************************************/
+/***/ ((__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   Icon: () => (/* binding */ Icon),
+/* harmony export */   InlineIcon: () => (/* binding */ InlineIcon),
+/* harmony export */   _api: () => (/* binding */ _api),
+/* harmony export */   addAPIProvider: () => (/* binding */ addAPIProvider),
+/* harmony export */   addCollection: () => (/* binding */ addCollection),
+/* harmony export */   addIcon: () => (/* binding */ addIcon),
+/* harmony export */   buildIcon: () => (/* binding */ buildIcon),
+/* harmony export */   calculateSize: () => (/* binding */ calculateSize),
+/* harmony export */   getIcon: () => (/* binding */ getIcon),
+/* harmony export */   iconLoaded: () => (/* binding */ iconLoaded),
+/* harmony export */   listIcons: () => (/* binding */ listIcons),
+/* harmony export */   loadIcon: () => (/* binding */ loadIcon),
+/* harmony export */   loadIcons: () => (/* binding */ loadIcons),
+/* harmony export */   replaceIDs: () => (/* binding */ replaceIDs),
+/* harmony export */   setCustomIconLoader: () => (/* binding */ setCustomIconLoader),
+/* harmony export */   setCustomIconsLoader: () => (/* binding */ setCustomIconsLoader)
+/* harmony export */ });
+/* harmony import */ var react_server_dom_webpack_server__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react-server-dom-webpack/server */ "(rsc)/./node_modules/next/dist/server/route-modules/app-page/vendored/rsc/react-server-dom-webpack-server.js");
+
+const Icon = (0,react_server_dom_webpack_server__WEBPACK_IMPORTED_MODULE_0__.registerClientReference)(
+function() { throw new Error("Attempted to call Icon() from the server but Icon is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component."); },
+"/Users/alien/Desktop/kt-kapita-research-website/node_modules/@iconify/react/dist/iconify.js",
+"Icon",
+);const InlineIcon = (0,react_server_dom_webpack_server__WEBPACK_IMPORTED_MODULE_0__.registerClientReference)(
+function() { throw new Error("Attempted to call InlineIcon() from the server but InlineIcon is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component."); },
+"/Users/alien/Desktop/kt-kapita-research-website/node_modules/@iconify/react/dist/iconify.js",
+"InlineIcon",
+);const _api = (0,react_server_dom_webpack_server__WEBPACK_IMPORTED_MODULE_0__.registerClientReference)(
+function() { throw new Error("Attempted to call _api() from the server but _api is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component."); },
+"/Users/alien/Desktop/kt-kapita-research-website/node_modules/@iconify/react/dist/iconify.js",
+"_api",
+);const addAPIProvider = (0,react_server_dom_webpack_server__WEBPACK_IMPORTED_MODULE_0__.registerClientReference)(
+function() { throw new Error("Attempted to call addAPIProvider() from the server but addAPIProvider is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component."); },
+"/Users/alien/Desktop/kt-kapita-research-website/node_modules/@iconify/react/dist/iconify.js",
+"addAPIProvider",
+);const addCollection = (0,react_server_dom_webpack_server__WEBPACK_IMPORTED_MODULE_0__.registerClientReference)(
+function() { throw new Error("Attempted to call addCollection() from the server but addCollection is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component."); },
+"/Users/alien/Desktop/kt-kapita-research-website/node_modules/@iconify/react/dist/iconify.js",
+"addCollection",
+);const addIcon = (0,react_server_dom_webpack_server__WEBPACK_IMPORTED_MODULE_0__.registerClientReference)(
+function() { throw new Error("Attempted to call addIcon() from the server but addIcon is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component."); },
+"/Users/alien/Desktop/kt-kapita-research-website/node_modules/@iconify/react/dist/iconify.js",
+"addIcon",
+);const buildIcon = (0,react_server_dom_webpack_server__WEBPACK_IMPORTED_MODULE_0__.registerClientReference)(
+function() { throw new Error("Attempted to call buildIcon() from the server but buildIcon is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component."); },
+"/Users/alien/Desktop/kt-kapita-research-website/node_modules/@iconify/react/dist/iconify.js",
+"buildIcon",
+);const calculateSize = (0,react_server_dom_webpack_server__WEBPACK_IMPORTED_MODULE_0__.registerClientReference)(
+function() { throw new Error("Attempted to call calculateSize() from the server but calculateSize is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component."); },
+"/Users/alien/Desktop/kt-kapita-research-website/node_modules/@iconify/react/dist/iconify.js",
+"calculateSize",
+);const getIcon = (0,react_server_dom_webpack_server__WEBPACK_IMPORTED_MODULE_0__.registerClientReference)(
+function() { throw new Error("Attempted to call getIcon() from the server but getIcon is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component."); },
+"/Users/alien/Desktop/kt-kapita-research-website/node_modules/@iconify/react/dist/iconify.js",
+"getIcon",
+);const iconLoaded = (0,react_server_dom_webpack_server__WEBPACK_IMPORTED_MODULE_0__.registerClientReference)(
+function() { throw new Error("Attempted to call iconLoaded() from the server but iconLoaded is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component."); },
+"/Users/alien/Desktop/kt-kapita-research-website/node_modules/@iconify/react/dist/iconify.js",
+"iconLoaded",
+);const listIcons = (0,react_server_dom_webpack_server__WEBPACK_IMPORTED_MODULE_0__.registerClientReference)(
+function() { throw new Error("Attempted to call listIcons() from the server but listIcons is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component."); },
+"/Users/alien/Desktop/kt-kapita-research-website/node_modules/@iconify/react/dist/iconify.js",
+"listIcons",
+);const loadIcon = (0,react_server_dom_webpack_server__WEBPACK_IMPORTED_MODULE_0__.registerClientReference)(
+function() { throw new Error("Attempted to call loadIcon() from the server but loadIcon is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component."); },
+"/Users/alien/Desktop/kt-kapita-research-website/node_modules/@iconify/react/dist/iconify.js",
+"loadIcon",
+);const loadIcons = (0,react_server_dom_webpack_server__WEBPACK_IMPORTED_MODULE_0__.registerClientReference)(
+function() { throw new Error("Attempted to call loadIcons() from the server but loadIcons is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component."); },
+"/Users/alien/Desktop/kt-kapita-research-website/node_modules/@iconify/react/dist/iconify.js",
+"loadIcons",
+);const replaceIDs = (0,react_server_dom_webpack_server__WEBPACK_IMPORTED_MODULE_0__.registerClientReference)(
+function() { throw new Error("Attempted to call replaceIDs() from the server but replaceIDs is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component."); },
+"/Users/alien/Desktop/kt-kapita-research-website/node_modules/@iconify/react/dist/iconify.js",
+"replaceIDs",
+);const setCustomIconLoader = (0,react_server_dom_webpack_server__WEBPACK_IMPORTED_MODULE_0__.registerClientReference)(
+function() { throw new Error("Attempted to call setCustomIconLoader() from the server but setCustomIconLoader is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component."); },
+"/Users/alien/Desktop/kt-kapita-research-website/node_modules/@iconify/react/dist/iconify.js",
+"setCustomIconLoader",
+);const setCustomIconsLoader = (0,react_server_dom_webpack_server__WEBPACK_IMPORTED_MODULE_0__.registerClientReference)(
+function() { throw new Error("Attempted to call setCustomIconsLoader() from the server but setCustomIconsLoader is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component."); },
+"/Users/alien/Desktop/kt-kapita-research-website/node_modules/@iconify/react/dist/iconify.js",
+"setCustomIconsLoader",
+);
+
+/***/ }),
+
 /***/ "(ssr)/./node_modules/@iconify/react/dist/iconify.js":
 /*!*****************************************************!*\
   !*** ./node_modules/@iconify/react/dist/iconify.js ***!

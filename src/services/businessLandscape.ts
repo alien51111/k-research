@@ -40,7 +40,7 @@ export async function getBusinessLandscapeIssues(): Promise<
   try {
     const baseUrl = getApiBaseUrl();
     const response = await fetch(
-      `${baseUrl}/api/business_landscape_issues?depth=2&where[status][equals]=published`
+      `${baseUrl}/api/business_landscape_issues?depth=2&where[status][equals]=published&limit=100&sort=-issueNumber`
     );
     if (!response.ok) {
       throw new Error(
@@ -50,10 +50,11 @@ export async function getBusinessLandscapeIssues(): Promise<
     const data = await response.json();
 
     // Sort by issue number in descending order (highest first)
+    // Keep internal sorting as fallback for string-based issue numbers
     const sortedDocs = data.docs.sort((a: BusinessLandscapeIssue, b: BusinessLandscapeIssue) => {
       const aNumber = parseInt(a.issueNumber) || 0;
       const bNumber = parseInt(b.issueNumber) || 0;
-      return bNumber - aNumber; // Descending order (highest first)
+      return bNumber - aNumber;
     });
 
     return sortedDocs;
@@ -67,18 +68,42 @@ export async function getBusinessLandscapeIssuesPaginated(
   params: BusinessLandscapeIssuesQueryParams = {}
 ): Promise<BusinessLandscapeIssuesPaginatedResponse> {
   try {
-    const { page = 1, limit = 8, search, tags, sectors } = params;
+    const { page = 1, limit = 8, search, sectors } = params;
     const baseUrl = getApiBaseUrl();
 
-    // Build query parameters - remove sort from API call, we'll sort client-side
+    // Optimization: If no complex filters, use API pagination directly
+    const hasSectors = sectors && sectors.length > 0;
+
     const queryParams = new URLSearchParams({
-      depth: "3", // Increase depth to ensure sectors field is included
-      page: "1", // Get all results first
-      limit: "1000", // Large limit to get all issues
+      depth: "2", // Depth 2 is sufficient for covers and basic info
       "where[status][equals]": "published",
     });
 
-    // Note: Search, sectors and tags filtering now handled client-side after fetching all data
+    if (!hasSectors && !search) {
+      // FAST PATH: No filtering needed, fetch exactly what we need
+      queryParams.append("limit", limit.toString());
+      queryParams.append("page", page.toString());
+      queryParams.append("sort", "-issueNumber");
+
+      const response = await fetch(
+        `${baseUrl}/api/business_landscape_issues?${queryParams.toString()}`
+      );
+
+      if (!response.ok) throw new Error(`API error: ${response.status}`);
+      const data = await response.json();
+
+      return {
+        ...data,
+        docs: data.docs.sort((a: any, b: any) => (parseInt(b.issueNumber) || 0) - (parseInt(a.issueNumber) || 0))
+      };
+    }
+
+    // SLOW PATH: Still filter what we can on API
+    queryParams.append("limit", "100"); // Reduce from 1000 to 100 for better performance
+    if (search) {
+      queryParams.append("where[or][0][title][contains]", search);
+      queryParams.append("where[or][1][description][contains]", search);
+    }
 
     const response = await fetch(
       `${baseUrl}/api/business_landscape_issues?${queryParams.toString()}`
@@ -86,16 +111,15 @@ export async function getBusinessLandscapeIssuesPaginated(
 
     if (!response.ok) {
       throw new Error(
-        `Failed to fetch business landscape issues: ${response.status} ${response.statusText}`
+        `Failed to fetch business landscape issues: ${response.status}`
       );
     }
 
     const data = await response.json();
     let filteredDocs = data.docs;
 
-    // Apply sectors filtering
-    if (sectors && sectors.length > 0) {
-      // Map sector display names to their API values
+    // Apply sectors filtering if needed
+    if (hasSectors) {
       const sectorMapping: { [key: string]: string } = {
         "Retail & E-commerce": "retail-ecommerce",
         "Telecom & Technology": "telecom-technology",
@@ -109,50 +133,29 @@ export async function getBusinessLandscapeIssuesPaginated(
         "Automotive": "automotive"
       };
 
-      const sectorValues = sectors
+      const sectorValues = sectors!
         .map(sector => sectorMapping[sector])
-        .filter(Boolean); // Remove any undefined values
+        .filter(Boolean);
 
       filteredDocs = filteredDocs.filter((issue: BusinessLandscapeIssue) => {
-        // Check if issue has sectors field and if any selected sector matches
         const issueSectors = issue.sectors || [];
-        const matches = sectorValues.some(sectorValue =>
-          issueSectors.includes(sectorValue as typeof issueSectors[0])
+        return sectorValues.some(sectorValue =>
+          issueSectors.includes(sectorValue as any)
         );
-        return matches;
       });
     }
 
-    // Apply tag filtering
-    if (tags && tags.length > 0) {
-      filteredDocs = filteredDocs.filter((issue: BusinessLandscapeIssue) =>
-        issue.tags?.some((tag: string | { name: string }) =>
-          tags.includes(typeof tag === 'string' ? tag : tag.name)
-        )
-      );
-    }
-
-    // Apply search filtering
-    if (search) {
-      filteredDocs = filteredDocs.filter((issue: BusinessLandscapeIssue) =>
-        issue.title.toLowerCase().includes(search.toLowerCase()) ||
-        issue.description.toLowerCase().includes(search.toLowerCase())
-      );
-    }
-
-    // Sort by issue number in descending order (highest first)
+    // Sort and Paginate
     const sortedDocs = filteredDocs.sort((a: BusinessLandscapeIssue, b: BusinessLandscapeIssue) => {
       const aNumber = parseInt(a.issueNumber) || 0;
       const bNumber = parseInt(b.issueNumber) || 0;
-      return bNumber - aNumber; // Descending order (highest first)
+      return bNumber - aNumber;
     });
 
-    // Apply pagination
     const totalDocs = sortedDocs.length;
     const totalPages = Math.ceil(totalDocs / limit);
     const startIndex = (page - 1) * limit;
-    const endIndex = startIndex + limit;
-    const paginatedDocs = sortedDocs.slice(startIndex, endIndex);
+    const paginatedDocs = sortedDocs.slice(startIndex, startIndex + limit);
 
     return {
       docs: paginatedDocs,
