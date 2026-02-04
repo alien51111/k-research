@@ -10,35 +10,29 @@ import {
 import { RichText } from "@/components/RichText";
 import LoadingScreen from "@/components/LoadingScreen";
 
-// Team Member Card Component with image error handling
+// Team Member Card Component - Optimized for LCP
 function TeamMemberCard({ member }: { member: TeamMember }) {
   const [imageError, setImageError] = useState(false);
-  const [imageLoaded, setImageLoaded] = useState(false);
 
   const hasImage = member.image && !imageError;
+  const imageSrc = typeof member.image === "string" ? member.image : member.image?.url;
+  const imageAlt = typeof member.image === "string" ? member.name : member.image?.alt || member.name;
 
   return (
     <div className="bg-white shadow-lg hover:shadow-xl transition-shadow duration-300">
-      <div className="aspect-square bg-gray-200 relative overflow-hidden">
-        {hasImage && (
+      <div className="relative w-full" style={{ paddingBottom: '100%' }}>
+        {hasImage && imageSrc ? (
           <Image
-            src={
-              typeof member.image === "string" ? member.image : member.image.url
-            }
-            alt={
-              typeof member.image === "string"
-                ? member.name
-                : member.image.alt || member.name
-            }
-            fill
-            priority
-            sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-cover"
+            src={imageSrc}
+            alt={imageAlt}
+            width={400}
+            height={400}
+            priority={true}
+            unoptimized
+            className="absolute inset-0 w-full h-full object-cover"
             onError={() => setImageError(true)}
-            onLoad={() => setImageLoaded(true)}
           />
-        )}
-        {(!hasImage || !imageLoaded) && (
+        ) : (
           <div className="absolute inset-0 flex items-center justify-center bg-gray-200">
             <span className="text-gray-400">Photo</span>
           </div>
