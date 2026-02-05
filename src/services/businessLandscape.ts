@@ -94,7 +94,7 @@ export async function getBusinessLandscapeIssuesPaginated(
 
       return {
         ...data,
-        docs: data.docs.sort((a: any, b: any) => (parseInt(b.issueNumber) || 0) - (parseInt(a.issueNumber) || 0))
+        docs: data.docs.sort((a: BusinessLandscapeIssue, b: BusinessLandscapeIssue) => (parseInt(b.issueNumber) || 0) - (parseInt(a.issueNumber) || 0))
       };
     }
 
@@ -138,9 +138,9 @@ export async function getBusinessLandscapeIssuesPaginated(
         .filter(Boolean);
 
       filteredDocs = filteredDocs.filter((issue: BusinessLandscapeIssue) => {
-        const issueSectors = issue.sectors || [];
+        const issueSectors = (issue.sectors || []) as string[];
         return sectorValues.some(sectorValue =>
-          issueSectors.includes(sectorValue as any)
+          issueSectors.includes(sectorValue)
         );
       });
     }

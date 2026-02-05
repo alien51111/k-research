@@ -17,10 +17,11 @@
       "static/css/app/(frontend)/layout.css",
       "static/chunks/app/(frontend)/layout.js"
     ],
-    "/(frontend)/about/page": [
+    "/(frontend)/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/(frontend)/about/page.js"
+      "static/css/app/(frontend)/page.css",
+      "static/chunks/app/(frontend)/page.js"
     ],
     "/(payload)/api/[...slug]/route": [
       "static/chunks/webpack.js",
@@ -28,20 +29,35 @@
       "static/css/app/(payload)/api/[...slug]/route.css",
       "static/chunks/app/(payload)/api/[...slug]/route.js"
     ],
-    "/(frontend)/services/page": [
+    "/(frontend)/publications/loading": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/(frontend)/services/page.js"
+      "static/chunks/app/(frontend)/publications/loading.js"
     ],
     "/(frontend)/publications/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
       "static/chunks/app/(frontend)/publications/page.js"
     ],
+    "/(frontend)/business-landscape/loading": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/(frontend)/business-landscape/loading.js"
+    ],
     "/(frontend)/business-landscape/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
       "static/chunks/app/(frontend)/business-landscape/page.js"
+    ],
+    "/(frontend)/services/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/(frontend)/services/page.js"
+    ],
+    "/(frontend)/about/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/(frontend)/about/page.js"
     ],
     "/_not-found/page": [
       "static/chunks/webpack.js",
@@ -49,21 +65,10 @@
       "static/css/app/_not-found/page.css",
       "static/chunks/app/_not-found/page.js"
     ],
-    "/(frontend)/business-landscape/loading": [
+    "/robots.txt/route": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/(frontend)/business-landscape/loading.js"
-    ],
-    "/(frontend)/publications/loading": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/(frontend)/publications/loading.js"
-    ],
-    "/(frontend)/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/css/app/(frontend)/page.css",
-      "static/chunks/app/(frontend)/page.js"
+      "static/chunks/app/robots.txt/route.js"
     ]
   }
 }

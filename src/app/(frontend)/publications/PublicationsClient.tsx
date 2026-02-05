@@ -86,7 +86,7 @@ export default function PublicationsClient({ initialData }: PublicationsClientPr
         }, 500); // Add a small debounce for search
 
         return () => clearTimeout(timeoutId);
-    }, [searchTerm, selectedSectors]);
+    }, [searchTerm, selectedSectors, isInitialLoad]);
 
     const toggleSector = (sector: string) => {
         if (selectedSectors.includes(sector)) {

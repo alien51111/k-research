@@ -12,7 +12,6 @@ import {
 import type { BusinessLandscapeIssue, Media } from "@/payload-types";
 import { getTextDirection, getDirectionClasses } from "@/utils/textDirection";
 import BusinessLandscapePagination from "@/components/BusinessLandscapePagination";
-import LoadingIcon from "@/components/LoadingIcon";
 
 const SECTORS = [
     "Retail & E-commerce",
@@ -55,7 +54,7 @@ export default function BusinessLandscapeClient({ initialData, allIssues: propAl
         if (allIssues.length === 0) {
             getBusinessLandscapeIssues().then(setAllIssues).catch(console.error);
         }
-    }, []);
+    }, [allIssues.length]);
 
     const truncateText = (text: string, maxLength: number = 180): string => {
         if (text.length <= maxLength) return text;
@@ -130,7 +129,7 @@ export default function BusinessLandscapeClient({ initialData, allIssues: propAl
         return () => {
             cancelled = true;
         };
-    }, [currentPage, searchTerm, selectedSectors]);
+    }, [currentPage, searchTerm, selectedSectors, isInitialLoad]);
 
     const normalized = inputTerm.trim().toLowerCase();
     const liveFiltered = normalized
