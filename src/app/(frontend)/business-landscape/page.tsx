@@ -1,9 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
-import {
-  getBusinessLandscapeIssuesPaginated,
-} from "@/services/businessLandscape";
-import type { Media } from "@/payload-types";
+import { getPayload } from "payload";
+import config from "../../../../payload.config";
+import type { Media, BusinessLandscapeIssue } from "@/payload-types";
 import { getTextDirection, getDirectionClasses } from "@/utils/textDirection";
 import BusinessLandscapeClient from "./BusinessLandscapeClient";
 
@@ -31,8 +30,50 @@ export default async function BusinessLandscape() {
     );
   };
 
-  // Initial data fetch on the server - optimized to only fetch first page
-  const initialPaginatedData = await getBusinessLandscapeIssuesPaginated({ page: 1, limit: 8 });
+  // Initial data fetch on the server using Payload Local API
+  let initialPaginatedData = {
+    docs: [] as BusinessLandscapeIssue[],
+    totalDocs: 0,
+    limit: 8,
+    totalPages: 0,
+    page: 1,
+    pagingCounter: 1,
+    hasPrevPage: false,
+    hasNextPage: false,
+    prevPage: null as number | null,
+    nextPage: null as number | null,
+  };
+
+  try {
+    const payload = await getPayload({ config });
+    const result = await payload.find({
+      collection: "business_landscape_issues",
+      where: {
+        status: {
+          equals: "published",
+        },
+      },
+      sort: "-issueNumber",
+      limit: 8,
+      page: 1,
+      depth: 1,
+    });
+
+    initialPaginatedData = {
+      docs: result.docs as BusinessLandscapeIssue[],
+      totalDocs: result.totalDocs,
+      limit: result.limit,
+      totalPages: result.totalPages,
+      page: result.page || 1,
+      pagingCounter: result.pagingCounter || 1,
+      hasPrevPage: result.hasPrevPage,
+      hasNextPage: result.hasNextPage,
+      prevPage: result.prevPage ?? null,
+      nextPage: result.nextPage ?? null,
+    };
+  } catch (error) {
+    console.error("Error fetching business landscape issues:", error);
+  }
 
   if (!initialPaginatedData || initialPaginatedData.docs.length === 0) {
     return (

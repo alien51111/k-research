@@ -133,7 +133,19 @@ export async function getPublicationsPaginated(
       }
 
       const response = await fetch(`${baseUrl}/api/publications?${params}`);
-      if (!response.ok) throw new Error(`API error: ${response.status}`);
+      if (!response.ok) {
+        console.error(`Publications API error: ${response.status} ${response.statusText} - URL: ${baseUrl}/api/publications`);
+        // Return empty results instead of throwing to prevent page crash
+        return {
+          docs: [],
+          totalDocs: 0,
+          totalPages: 0,
+          page: 1,
+          limit,
+          hasNextPage: false,
+          hasPrevPage: false,
+        };
+      }
       const data = await response.json();
 
       return {

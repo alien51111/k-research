@@ -1,13 +1,49 @@
-import { getPublicationsPaginated } from "@/services/publications";
+import { getPayload } from "payload";
+import config from "../../../../payload.config";
 import PublicationsClient from "./PublicationsClient";
+import type { ResearchArticle } from "@/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function Publications() {
   const ITEMS_PER_PAGE = 9;
 
-  // Initial data fetch on the server
-  const initialData = await getPublicationsPaginated(1, ITEMS_PER_PAGE);
+  // Fetch publications using Payload Local API (no HTTP round-trip)
+  let initialData = {
+    docs: [] as ResearchArticle[],
+    totalDocs: 0,
+    totalPages: 0,
+    page: 1,
+    hasNextPage: false,
+    hasPrevPage: false,
+  };
+
+  try {
+    const payload = await getPayload({ config });
+    const result = await payload.find({
+      collection: "publications",
+      where: {
+        status: {
+          equals: "published",
+        },
+      },
+      sort: "-publishedAt",
+      limit: ITEMS_PER_PAGE,
+      page: 1,
+      depth: 2,
+    });
+
+    initialData = {
+      docs: result.docs as unknown as ResearchArticle[],
+      totalDocs: result.totalDocs,
+      totalPages: result.totalPages,
+      page: result.page || 1,
+      hasNextPage: result.hasNextPage,
+      hasPrevPage: result.hasPrevPage,
+    };
+  } catch (error) {
+    console.error("Error fetching publications:", error);
+  }
 
   return (
     <>
@@ -27,3 +63,4 @@ export default async function Publications() {
     </>
   );
 }
+
