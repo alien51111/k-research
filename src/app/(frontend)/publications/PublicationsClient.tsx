@@ -75,18 +75,22 @@ export default function PublicationsClient({ initialData }: PublicationsClientPr
 
     // Refetch when search term or sectors change
     useEffect(() => {
+        // ONLY run if this is NOT the first load and we actually have a search term or sector
         if (isInitialLoad) {
             setIsInitialLoad(false);
             return;
         }
-        const sectors = selectedSectors.length > 0 ? selectedSectors : undefined;
+
+        // Only fetch if filters are actually active
+        if (!searchTerm && selectedSectors.length === 0) return;
+
         const timeoutId = setTimeout(() => {
-            fetchPublications(1, searchTerm || undefined, sectors);
+            fetchPublications(1, searchTerm || undefined, selectedSectors.length > 0 ? selectedSectors : undefined);
             setCurrentPage(1);
-        }, 500); // Add a small debounce for search
+        }, 500);
 
         return () => clearTimeout(timeoutId);
-    }, [searchTerm, selectedSectors, isInitialLoad]);
+    }, [searchTerm, selectedSectors]); // Removed isInitialLoad from here to prevent loops
 
     const toggleSector = (sector: string) => {
         if (selectedSectors.includes(sector)) {
@@ -182,7 +186,7 @@ export default function PublicationsClient({ initialData }: PublicationsClientPr
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                            {publications.map((item) => {
+                            {publications.map((item, index) => {
                                 const titleDirection = getTextDirection(item.title);
                                 const descriptionDirection = getTextDirection(item.description);
                                 const priceBadge =
@@ -229,6 +233,8 @@ export default function PublicationsClient({ initialData }: PublicationsClientPr
                                                     src={item.thumbnail.url}
                                                     alt={item.title}
                                                     fill
+                                                    priority={index < 2}
+                                                    loading={index < 2 ? "eager" : "lazy"}
                                                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                                                     className="object-cover transition-transform duration-700 ease-in-out group-hover:scale-110"
                                                 />

@@ -1,7 +1,7 @@
 import { getPublicationsPaginated } from "@/services/publications";
 import PublicationsClient from "./PublicationsClient";
 
-export const revalidate = 3600; // Cache for 1 hour
+export const dynamic = "force-dynamic";
 
 export default async function Publications() {
   const ITEMS_PER_PAGE = 9;

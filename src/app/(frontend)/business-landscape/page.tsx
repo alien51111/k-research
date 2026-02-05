@@ -7,7 +7,7 @@ import type { Media } from "@/payload-types";
 import { getTextDirection, getDirectionClasses } from "@/utils/textDirection";
 import BusinessLandscapeClient from "./BusinessLandscapeClient";
 
-export const revalidate = 3600; // Cache for 1 hour
+export const dynamic = "force-dynamic";
 
 export default async function BusinessLandscape() {
   // Helper function to truncate text elegantly

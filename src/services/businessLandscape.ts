@@ -40,7 +40,7 @@ export async function getBusinessLandscapeIssues(): Promise<
   try {
     const baseUrl = getApiBaseUrl();
     const response = await fetch(
-      `${baseUrl}/api/business_landscape_issues?depth=2&where[status][equals]=published&limit=100&sort=-issueNumber`
+      `${baseUrl}/api/business_landscape_issues?depth=1&where[status][equals]=published&limit=100&sort=-issueNumber`
     );
     if (!response.ok) {
       throw new Error(
@@ -75,7 +75,7 @@ export async function getBusinessLandscapeIssuesPaginated(
     const hasSectors = sectors && sectors.length > 0;
 
     const queryParams = new URLSearchParams({
-      depth: "2", // Depth 2 is sufficient for covers and basic info
+      depth: "1", // Depth 1 is sufficient for list pages (covers and basic info)
       "where[status][equals]": "published",
     });
 
