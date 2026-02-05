@@ -23,17 +23,7 @@ import { hasValidStoredEmail } from "@/utils/emailStorage";
  * 4. The hook handles all state management automatically
  */
 
-interface PdfAccessData {
-  pdfTitle: string;
-  pdfId: string;
-  pdfSource:
-    | "publication"
-    | "business-landscape-issue"
-    | "business-landscape-article";
-  pdfUrl: string;
-  parentDocumentId?: string; // ID of the parent document (publication/article/issue)
-  referrerPage?: string;
-}
+import type { PdfAccessData } from "@/types/index";
 
 interface UsePdfAccessReturn {
   isModalOpen: boolean;
@@ -50,7 +40,7 @@ export function usePdfAccess(): UsePdfAccessReturn {
 
   const openPdfAccess = useCallback((data: PdfAccessData) => {
     // Validate PDF data before opening modal
-    if (!data.pdfTitle || !data.pdfId || !data.pdfSource || !data.pdfUrl) {
+    if (!data.title || !data.id || !data.source || !data.url) {
       console.error("Invalid PDF data provided:", data);
       return;
     }
@@ -61,17 +51,12 @@ export function usePdfAccess(): UsePdfAccessReturn {
       "business-landscape-issue",
       "business-landscape-article",
     ];
-    if (!validSources.includes(data.pdfSource)) {
-      console.error("Invalid PDF source:", data.pdfSource);
+    if (!validSources.includes(data.source)) {
+      console.error("Invalid PDF source:", data.source);
       return;
     }
 
-    setPdfData({
-      ...data,
-      referrerPage:
-        data.referrerPage ||
-        (typeof window !== "undefined" ? window.location.href : ""),
-    });
+    setPdfData(data);
     setIsModalOpen(true);
   }, []);
 
@@ -119,15 +104,13 @@ export function createPdfAccessData(
     | "publication"
     | "business-landscape-issue"
     | "business-landscape-article",
-  parentDocumentId?: string, // ID of the parent document (publication/article/issue)
-  referrerPage?: string
+  parentDocumentId?: string // ID of the parent document (publication/article/issue)
 ): PdfAccessData {
   return {
-    pdfTitle: document.title || document.filename || `Document ${document.id}`,
-    pdfId: document.id,
-    pdfSource: source,
-    pdfUrl: document.url || "",
+    title: document.title || document.filename || `Document ${document.id}`,
+    id: document.id,
+    source: source,
+    url: document.url || "",
     parentDocumentId,
-    referrerPage,
   };
 }

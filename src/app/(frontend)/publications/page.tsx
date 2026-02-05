@@ -3,7 +3,9 @@ import config from "../../../../payload.config";
 import PublicationsClient from "./PublicationsClient";
 import type { ResearchArticle } from "@/types";
 
-export const dynamic = "force-dynamic";
+// ISR: Revalidate every hour (3600 seconds)
+// This caches the page and rebuilds it in the background when stale
+export const revalidate = 3600;
 
 export default async function Publications() {
   const ITEMS_PER_PAGE = 9;

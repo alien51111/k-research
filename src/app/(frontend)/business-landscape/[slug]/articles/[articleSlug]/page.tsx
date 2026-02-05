@@ -320,8 +320,8 @@ export default function ArticleDetailPage() {
   // Handle attachments
   const attachments = article.attachments
     ? article.attachments.filter(
-        (attachment): attachment is Document => typeof attachment !== "string"
-      )
+      (attachment): attachment is Document => typeof attachment !== "string"
+    )
     : [];
 
   // Determine text direction for article content
@@ -361,9 +361,8 @@ export default function ArticleDetailPage() {
         {/* Content */}
         <div className="container mx-auto px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 2xl:px-16 relative z-10">
           <motion.div
-            className={`flex flex-col max-w-5xl ${
-              titleDirection === "rtl" ? "items-end" : "items-start"
-            }`}
+            className={`flex flex-col max-w-5xl ${titleDirection === "rtl" ? "items-end" : "items-start"
+              }`}
             variants={stagger}
             initial="initial"
             animate="animate"
@@ -395,9 +394,8 @@ export default function ArticleDetailPage() {
             <motion.div className="mb-4" variants={fadeInUp}>
               <button
                 onClick={() => router.back()}
-                className={`cursor-pointer inline-flex items-center text-white hover:underline group ${
-                  titleDirection === "rtl" ? "flex-row-reverse" : ""
-                }`}
+                className={`cursor-pointer inline-flex items-center text-white hover:underline group ${titleDirection === "rtl" ? "flex-row-reverse" : ""
+                  }`}
               >
                 {titleDirection === "rtl" ? (
                   <motion.svg
@@ -607,17 +605,16 @@ export default function ArticleDetailPage() {
                       <p>
                         File size:{" "}
                         {article.mainPdf &&
-                        typeof article.mainPdf === "object" &&
-                        "filesize" in article.mainPdf &&
-                        article.mainPdf.filesize
-                          ? `${
-                              Math.round(
-                                ((article.mainPdf.filesize as number) /
-                                  1024 /
-                                  1024) *
-                                  100
-                              ) / 100
-                            } MB`
+                          typeof article.mainPdf === "object" &&
+                          "filesize" in article.mainPdf &&
+                          article.mainPdf.filesize
+                          ? `${Math.round(
+                            ((article.mainPdf.filesize as number) /
+                              1024 /
+                              1024) *
+                            100
+                          ) / 100
+                          } MB`
                           : "Unknown"}
                       </p>
                       {article.mainPdf &&
@@ -770,7 +767,7 @@ export default function ArticleDetailPage() {
                                 PDF •{" "}
                                 {attachment.filesize
                                   ? Math.round(attachment.filesize / 1024) +
-                                    " KB"
+                                  " KB"
                                   : "Unknown size"}
                               </div>
                             </div>
@@ -985,7 +982,7 @@ export default function ArticleDetailPage() {
                       {/* Image Section */}
                       <div className="relative aspect-[16/9] overflow-hidden">
                         {isMediaObject(otherArticle.featuredImage) &&
-                        otherArticle.featuredImage.url ? (
+                          otherArticle.featuredImage.url ? (
                           <Image
                             src={otherArticle.featuredImage.url}
                             alt={
@@ -1105,13 +1102,7 @@ export default function ArticleDetailPage() {
         <PdfAccessModal
           isOpen={isModalOpen}
           onClose={closePdfAccess}
-          pdfData={{
-            id: pdfData.pdfId,
-            title: pdfData.pdfTitle,
-            url: pdfData.pdfUrl,
-            source: pdfData.pdfSource,
-            parentDocumentId: pdfData.parentDocumentId,
-          }}
+          pdfData={pdfData}
         />
       )}
     </>

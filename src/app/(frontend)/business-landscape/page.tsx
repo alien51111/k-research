@@ -6,7 +6,8 @@ import type { Media, BusinessLandscapeIssue } from "@/payload-types";
 import { getTextDirection, getDirectionClasses } from "@/utils/textDirection";
 import BusinessLandscapeClient from "./BusinessLandscapeClient";
 
-export const dynamic = "force-dynamic";
+// ISR: Revalidate every hour (3600 seconds)
+export const revalidate = 3600;
 
 export default async function BusinessLandscape() {
   // Helper function to truncate text elegantly
