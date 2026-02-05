@@ -1,1 +1,5 @@
+# .gitignore
+.next
 node_modules
+*.log
+.env*.local.next
