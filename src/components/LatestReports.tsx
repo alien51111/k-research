@@ -16,6 +16,7 @@ import LoadingIcon from "./LoadingIcon";
  * 2. Improved content truncation with elegant handling
  * 3. Mixed language support for titles and descriptions
  * 4. Proper RTL/LTR alignment based on content language
+ * 5. Server-side data pre-fetching support via initialData prop
  *
  * How text direction works:
  * - getTextDirection() analyzes each text piece individually
@@ -30,26 +31,26 @@ import LoadingIcon from "./LoadingIcon";
  * - Elegant content truncation without harsh cuts
  */
 
-export default function LatestReports() {
-  const [reports, setReports] = useState<ReportArticle[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+interface LatestReportsProps {
+  initialData?: ReportArticle[];
+}
+
+export default function LatestReports({ initialData }: LatestReportsProps) {
+  const [reports, setReports] = useState<ReportArticle[]>(initialData || []);
+  const [isLoading, setIsLoading] = useState(!initialData);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    /**
-     * Async function to fetch latest reports from Payload CMS
-     * This runs when the component mounts and handles the entire data lifecycle:
-     * - Sets loading state to true
-     * - Calls the API service function
-     * - Updates state with results or error
-     * - Sets loading to false
-     */
+    // Skip fetch if we have initial data from server
+    if (initialData && initialData.length > 0) {
+      return;
+    }
+
     async function fetchLatestReports() {
       try {
         setIsLoading(true);
         setError(null);
         const latestReports = await getLatestReports();
-
         setReports(latestReports);
       } catch (error) {
         console.error("Error fetching latest reports:", error);
@@ -60,7 +61,7 @@ export default function LatestReports() {
     }
 
     fetchLatestReports();
-  }, []);
+  }, [initialData]);
 
   // Helper function to truncate text elegantly
   const truncateText = (text: string, maxLength: number = 180): string => {

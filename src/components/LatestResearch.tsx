@@ -17,6 +17,7 @@ import LoadingIcon from "./LoadingIcon";
  * 3. Mixed language support for titles and descriptions
  * 4. Proper RTL/LTR alignment based on content language
  * 5. Category and tag text direction support
+ * 6. Server-side data pre-fetching support via initialData prop
  *
  * How text direction works:
  * - getTextDirection() analyzes each text piece individually
@@ -31,22 +32,23 @@ import LoadingIcon from "./LoadingIcon";
  * - Elegant content truncation without harsh cuts
  */
 
-export default function LatestResearch() {
+interface LatestResearchProps {
+  initialData?: ResearchArticle[];
+}
+
+export default function LatestResearch({ initialData }: LatestResearchProps) {
   const [researchArticles, setResearchArticles] = useState<ResearchArticle[]>(
-    []
+    initialData || []
   );
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!initialData);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    /**
-     * Async function to fetch latest research from Payload CMS
-     * This runs when the component mounts and handles the entire data lifecycle:
-     * - Sets loading state to true
-     * - Calls the API service function
-     * - Updates state with results or error
-     * - Sets loading to false
-     */
+    // Skip fetch if we have initial data from server
+    if (initialData && initialData.length > 0) {
+      return;
+    }
+
     async function fetchLatestResearch() {
       try {
         setIsLoading(true);
@@ -62,7 +64,7 @@ export default function LatestResearch() {
     }
 
     fetchLatestResearch();
-  }, []);
+  }, [initialData]);
 
   // Helper function to truncate text elegantly
   const truncateText = (text: string, maxLength: number = 180): string => {

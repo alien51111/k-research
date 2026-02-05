@@ -25,11 +25,23 @@ interface TestimonialsSectionData {
   backgroundColor?: string;
 }
 
-export default function TestimonialsSection() {
-  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
+interface TestimonialsSectionProps {
+  initialTestimonials?: Testimonial[];
+  initialSectionData?: TestimonialsSectionData | null;
+}
+
+export default function TestimonialsSection({
+  initialTestimonials,
+  initialSectionData,
+}: TestimonialsSectionProps) {
+  const [testimonials, setTestimonials] = useState<Testimonial[]>(
+    initialTestimonials || []
+  );
   const [sectionData, setSectionData] =
-    useState<TestimonialsSectionData | null>(null);
-  const [loading, setLoading] = useState(true);
+    useState<TestimonialsSectionData | null>(initialSectionData || null);
+  const [loading, setLoading] = useState(
+    !initialTestimonials && !initialSectionData
+  );
 
   // Default fallback data
   const defaultSectionData = {
@@ -41,6 +53,11 @@ export default function TestimonialsSection() {
   };
 
   useEffect(() => {
+    // Skip fetch if we have initial data from server
+    if (initialTestimonials && initialTestimonials.length > 0) {
+      return;
+    }
+
     async function fetchData() {
       try {
         const [testimonialsData, sectionDataRes] = await Promise.all([
@@ -58,7 +75,7 @@ export default function TestimonialsSection() {
     }
 
     fetchData();
-  }, []);
+  }, [initialTestimonials]);
 
   // Show loading state
   if (loading) {

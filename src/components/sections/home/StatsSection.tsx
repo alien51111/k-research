@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef, useState } from "react";
 
 // Stats data with numerical values for animation
@@ -222,9 +224,8 @@ export default function StatsSection() {
       <div className="container mx-auto px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 2xl:px-16 relative z-50">
         {/* Section heading */}
         <div
-          className={`text-center max-w-3xl mx-auto mb-20 ${
-            isMounted && statsVisible ? "animate-fadeIn" : "opacity-0"
-          }`}
+          className={`text-center max-w-3xl mx-auto mb-20 ${isMounted && statsVisible ? "animate-fadeIn" : "opacity-0"
+            }`}
         >
           <h2 className="text-3xl md:text-4xl font-bold mb-6 text-white">
             Our Impact in Numbers
@@ -240,9 +241,8 @@ export default function StatsSection() {
           {stats.map((stat, index) => (
             <div
               key={index}
-              className={`text-center ${
-                isMounted && statsVisible ? "animate-fadeIn" : "opacity-0"
-              }`}
+              className={`text-center ${isMounted && statsVisible ? "animate-fadeIn" : "opacity-0"
+                }`}
               style={{ animationDelay: isMounted ? `${index * 150}ms` : "0ms" }}
             >
               {/* Glass-morphism card effect with enhanced shadow for 3D effect */}
@@ -259,17 +259,15 @@ export default function StatsSection() {
                 <div className="relative text-4xl md:text-5xl font-bold mb-6 flex justify-center items-center">
                   {isMounted && statsVisible && (
                     <div
-                      className={`flex items-center ${
-                        animationComplete ? "animate-pulseSlow" : ""
-                      }`}
+                      className={`flex items-center ${animationComplete ? "animate-pulseSlow" : ""
+                        }`}
                     >
                       {/* The number */}
                       <span
-                        className={`${
-                          isMounted && statsVisible
+                        className={`${isMounted && statsVisible
                             ? "animate-scaleUp"
                             : "opacity-0 scale-75"
-                        } group-hover:scale-110 transition-transform duration-300 group-hover:text-white`}
+                          } group-hover:scale-110 transition-transform duration-300 group-hover:text-white`}
                         style={getNumberStyle(index)}
                       >
                         {counts[index]}
@@ -302,9 +300,8 @@ export default function StatsSection() {
 
                 {/* Label with highlight effect */}
                 <div
-                  className={`text-lg font-medium ${
-                    isMounted && statsVisible ? "animate-countUp" : "opacity-0"
-                  } relative overflow-hidden px-3 py-1 inline-block`}
+                  className={`text-lg font-medium ${isMounted && statsVisible ? "animate-countUp" : "opacity-0"
+                    } relative overflow-hidden px-3 py-1 inline-block`}
                   style={{
                     animationDelay: isMounted
                       ? `${index * 150 + 500}ms`
