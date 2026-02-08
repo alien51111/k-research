@@ -1,0 +1,13 @@
+# Target modern browsers to reduce legacy polyfills
+# This reduces bundle size by ~12 KiB by skipping polyfills for:
+# - Array.prototype.at, flat, flatMap
+# - Object.fromEntries, hasOwn
+# - String.prototype.trimStart, trimEnd
+
+>0.25%
+not dead
+not op_mini all
+Chrome >= 90
+Firefox >= 90
+Safari >= 14
+Edge >= 90

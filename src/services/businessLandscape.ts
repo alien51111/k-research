@@ -124,7 +124,7 @@ export async function getBusinessLandscapeIssuesPaginated(
       {
         // Add cache control to prevent stale data while allowing some caching
         next: { revalidate: 60 }
-      } as any
+      } as RequestInit
     );
 
     if (!response.ok) {

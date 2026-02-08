@@ -70,6 +70,9 @@ export default function FrontendLayout({
   return (
     <html lang="en">
       <head>
+        {/* Performance: Preconnect to critical third-party origins */}
+        <link rel="preconnect" href="https://api.iconify.design" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://api.iconify.design" />
         <link rel="preconnect" href="https://www.googletagmanager.com" />
         <link rel="preconnect" href="https://www.google-analytics.com" />
       </head>
