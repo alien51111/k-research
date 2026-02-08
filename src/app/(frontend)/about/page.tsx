@@ -1,35 +1,27 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import { getAboutPageDataWithFallback } from "@/services/aboutPage";
-import {
-  aboutPageData as fallbackData,
-  type TeamMember,
-} from "@/data/about_data";
+import type { TeamMember } from "@/data/about_data";
 import { RichText } from "@/components/RichText";
-import LoadingScreen from "@/components/LoadingScreen";
+
+// ISR: Revalidate every hour
+export const revalidate = 3600;
 
 // Team Member Card Component - Optimized for LCP
-function TeamMemberCard({ member }: { member: TeamMember }) {
-  const [imageError, setImageError] = useState(false);
-
-  const hasImage = member.image && !imageError;
+function TeamMemberCard({ member, priority = false }: { member: TeamMember; priority?: boolean }) {
   const imageSrc = typeof member.image === "string" ? member.image : member.image?.url;
   const imageAlt = typeof member.image === "string" ? member.name : member.image?.alt || member.name;
 
   return (
     <div className="bg-white shadow-lg hover:shadow-xl transition-shadow duration-300">
-      <div className="relative w-full" style={{ paddingBottom: '100%' }}>
-        {hasImage && imageSrc ? (
+      <div className="relative w-full aspect-square">
+        {imageSrc ? (
           <Image
             src={imageSrc}
             alt={imageAlt}
-            width={400}
-            height={400}
+            fill
+            priority={priority}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className="absolute inset-0 w-full h-full object-cover"
-            onError={() => setImageError(true)}
+            className="object-cover"
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center bg-gray-200">
@@ -45,29 +37,9 @@ function TeamMemberCard({ member }: { member: TeamMember }) {
   );
 }
 
-export default function Page() {
-  const [aboutData, setAboutData] = useState(fallbackData);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const data = await getAboutPageDataWithFallback();
-        setAboutData(data);
-      } catch (error) {
-        console.error("Error fetching about data:", error);
-        setAboutData(fallbackData);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    fetchData();
-  }, []);
-
-  if (isLoading) {
-    return <LoadingScreen loadingText="Loading about page..." />;
-  }
+export default async function Page() {
+  // Server-side data fetch - no loading state needed
+  const aboutData = await getAboutPageDataWithFallback();
 
   return (
     <>
@@ -260,8 +232,12 @@ export default function Page() {
             {aboutData.team.title}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-            {aboutData.team.members.map((member) => (
-              <TeamMemberCard key={member.id} member={member} />
+            {aboutData.team.members.map((member, index) => (
+              <TeamMemberCard
+                key={member.id}
+                member={member}
+                priority={index < 4}
+              />
             ))}
           </div>
         </div>

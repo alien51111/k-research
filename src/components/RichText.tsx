@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useRef, useEffect } from "react";
 import { RichText as RichTextConverter } from "@payloadcms/richtext-lexical/react";
 import type { SerializedEditorState } from "@payloadcms/richtext-lexical/lexical";
@@ -80,9 +82,8 @@ export function RichText({ data, className }: RichTextProps) {
   return (
     <div
       ref={containerRef}
-      className={`prose prose-lg prose-gray max-w-none directional-rich-text ${
-        className || ""
-      }`}
+      className={`prose prose-lg prose-gray max-w-none directional-rich-text ${className || ""
+        }`}
     >
       <RichTextConverter data={data} />
     </div>
