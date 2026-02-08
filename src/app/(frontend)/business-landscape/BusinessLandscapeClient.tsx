@@ -37,27 +37,34 @@ interface BusinessLandscapeClientProps {
     allIssues?: BusinessLandscapeIssue[];
 }
 
-export default function BusinessLandscapeClient({ initialData, allIssues: propAllIssues }: BusinessLandscapeClientProps) {
+export default function BusinessLandscapeClient({ initialData }: BusinessLandscapeClientProps) {
     const [inputTerm, setInputTerm] = useState("");
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedSectors, setSelectedSectors] = useState<string[]>([]);
+
+    // Cache for pagination: key = stringified params, value = response
+    const pagesCache = useRef<Record<string, BusinessLandscapeIssuesPaginatedResponse>>({});
+
+    // Current display state
     const [issues, setIssues] = useState<BusinessLandscapeIssue[]>(initialData.docs);
-    const [allIssues, setAllIssues] = useState<BusinessLandscapeIssue[]>(propAllIssues || []);
     const [isFetching, setIsFetching] = useState(false);
     const [currentPage, setCurrentPage] = useState(initialData.page);
     const [paginationData, setPaginationData] = useState<BusinessLandscapeIssuesPaginatedResponse>(initialData);
+
+    // Search suggestions
+    const [suggestions, setSuggestions] = useState<BusinessLandscapeIssue[]>([]);
     const [suggestionsOpen, setSuggestionsOpen] = useState(false);
     const inputWrapperRef = useRef<HTMLDivElement | null>(null);
-    const [isInitialLoad, setIsInitialLoad] = useState(true);
 
-    useEffect(() => {
-        if (allIssues.length === 0) {
-            getBusinessLandscapeIssues().then(setAllIssues).catch(console.error);
-        }
-    }, [allIssues.length]);
+    // Initialize cache with initial data synchronously
+    if (Object.keys(pagesCache.current).length === 0) {
+        const cacheKey = JSON.stringify({ page: 1, limit: 8, search: "", sectors: [] });
+        // Store initial data in cache to prevent immediate re-fetch
+        pagesCache.current[cacheKey] = initialData;
+    }
 
     const truncateText = (text: string, maxLength: number = 180): string => {
-        if (text.length <= maxLength) return text;
+        if (!text || text.length <= maxLength) return text || "";
         const lastSpaceIndex = text.lastIndexOf(" ", maxLength);
         const cutIndex = lastSpaceIndex > maxLength * 0.8 ? lastSpaceIndex : maxLength;
         return text.substring(0, cutIndex).trim() + "...";
@@ -88,36 +95,71 @@ export default function BusinessLandscapeClient({ initialData, allIssues: propAl
         );
     };
 
+    // Debounce search input
     useEffect(() => {
-        if (inputTerm.trim() === "") {
-            setSearchTerm("");
+        const handle = setTimeout(() => {
+            if (inputTerm.trim() !== searchTerm) {
+                setSearchTerm(inputTerm.trim());
+                setCurrentPage(1); // Reset to page 1 on new search
+            }
+        }, 500);
+        return () => clearTimeout(handle);
+    }, [inputTerm, searchTerm]);
+
+    // Fetch search suggestions (lightweight)
+    useEffect(() => {
+        if (inputTerm.trim().length < 2) {
+            setSuggestions([]);
             return;
         }
-        const handle = setTimeout(() => {
-            setSearchTerm(inputTerm);
-            setCurrentPage(1);
-        }, 500); // reduced from 3000 to 500
-        return () => clearTimeout(handle);
+
+        const fetchSuggestions = async () => {
+            try {
+                // Fetch strictly for suggestions - low limit, specific fields if possible
+                const result = await getBusinessLandscapeIssuesPaginated({
+                    page: 1,
+                    limit: 5,
+                    search: inputTerm,
+                });
+                setSuggestions(result.docs);
+            } catch (error) {
+                console.error("Error fetching suggestions:", error);
+            }
+        };
+
+        const timer = setTimeout(fetchSuggestions, 300);
+        return () => clearTimeout(timer);
     }, [inputTerm]);
 
+    // Main Data Fetching Effect
     useEffect(() => {
-        if (isInitialLoad) {
-            setIsInitialLoad(false);
+        const params = {
+            page: currentPage,
+            limit: 8,
+            search: searchTerm,
+            sectors: selectedSectors,
+        };
+        const cacheKey = JSON.stringify(params);
+
+        // Check Cache First
+        if (pagesCache.current[cacheKey]) {
+            const cachedData = pagesCache.current[cacheKey];
+            setPaginationData(cachedData);
+            setIssues(cachedData.docs);
             return;
         }
+
         let cancelled = false;
         async function fetchPaginated() {
             try {
                 setIsFetching(true);
-                const paginatedData = await getBusinessLandscapeIssuesPaginated({
-                    page: currentPage,
-                    limit: 8,
-                    search: searchTerm,
-                    sectors: selectedSectors,
-                });
+                const result = await getBusinessLandscapeIssuesPaginated(params);
                 if (cancelled) return;
-                setPaginationData(paginatedData);
-                setIssues(paginatedData.docs);
+
+                // Update Cache and State
+                pagesCache.current[cacheKey] = result;
+                setPaginationData(result);
+                setIssues(result.docs);
             } catch (error) {
                 console.error("Error:", error);
             } finally {
@@ -129,32 +171,7 @@ export default function BusinessLandscapeClient({ initialData, allIssues: propAl
         return () => {
             cancelled = true;
         };
-    }, [currentPage, searchTerm, selectedSectors, isInitialLoad]);
-
-    const normalized = inputTerm.trim().toLowerCase();
-    const liveFiltered = normalized
-        ? allIssues.filter((iss) => {
-            const title = iss.title?.toLowerCase() || "";
-            const desc = iss.description?.toLowerCase() || "";
-            const tags = (iss.tags || [])
-                .map((t) => (typeof t === "string" ? t : t?.name || ""))
-                .join(" ")
-                .toLowerCase();
-            const num = iss.issueNumber?.toLowerCase?.() || String(iss.issueNumber || "");
-            const sectorOk =
-                selectedSectors.length === 0 ||
-                selectedSectors.some((s) => `${title} ${desc} ${tags}`.includes(s.toLowerCase()));
-            return (
-                sectorOk &&
-                (title.includes(normalized) ||
-                    desc.includes(normalized) ||
-                    tags.includes(normalized) ||
-                    num.includes(normalized))
-            );
-        })
-        : [];
-
-    const suggestions = normalized ? liveFiltered.slice(0, 6) : [];
+    }, [currentPage, searchTerm, selectedSectors]);
 
     useEffect(() => {
         function onDocClick(e: MouseEvent) {
@@ -181,7 +198,7 @@ export default function BusinessLandscapeClient({ initialData, allIssues: propAl
 
     const applySuggestion = (value: string) => {
         setInputTerm(value);
-        setSearchTerm(value);
+        setSearchTerm(value); // Immediate update on selection
         setCurrentPage(1);
         setSuggestionsOpen(false);
     };
@@ -219,7 +236,7 @@ export default function BusinessLandscapeClient({ initialData, allIssues: propAl
                                     onKeyDown={(e) => {
                                         if (e.key === "Escape") setSuggestionsOpen(false);
                                         if (e.key === "Enter") {
-                                            if (suggestions.length > 0) {
+                                            if (suggestions.length > 0 && suggestionsOpen) {
                                                 applySuggestion(suggestions[0].title);
                                             } else {
                                                 setSearchTerm(inputTerm);
@@ -283,18 +300,15 @@ export default function BusinessLandscapeClient({ initialData, allIssues: propAl
             <section id="issues-section" className="py-10">
                 <div className="container mx-auto px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 2xl:px-16">
                     {(() => {
-                        const showingLive = inputTerm.trim() !== "" && inputTerm !== searchTerm;
-                        const dataset = showingLive ? liveFiltered.slice(0, 24) : issues;
-
-                        if (dataset.length > 0) {
+                        if (issues.length > 0) {
                             return (
-                                <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 ${isFetching && !showingLive ? "opacity-70" : "opacity-100"}`}>
-                                    {dataset.map((issue, index) => {
+                                <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 ${isFetching ? "opacity-70 transition-opacity duration-200" : "opacity-100"}`}>
+                                    {issues.map((issue, index) => {
                                         const titleDirection = getTextDirection(issue.title);
                                         const descriptionDirection = getTextDirection(issue.description);
-                                        const showHighlight = inputTerm.trim().length > 0;
-                                        const highlightedTitle = showHighlight ? getHighlighted(issue.title || "", inputTerm) : issue.title;
-                                        const highlightedDesc = showHighlight ? getHighlighted(truncateText(issue.description || ""), inputTerm) : truncateText(issue.description || "");
+                                        const showHighlight = searchTerm.trim().length > 0;
+                                        const highlightedTitle = showHighlight ? getHighlighted(issue.title || "", searchTerm) : issue.title;
+                                        const highlightedDesc = showHighlight ? getHighlighted(truncateText(issue.description || ""), searchTerm) : truncateText(issue.description || "");
 
                                         return (
                                             <motion.div key={issue.id} variants={fadeInUp} initial="initial" animate="animate" transition={{ delay: index * 0.05 }}>
@@ -363,7 +377,7 @@ export default function BusinessLandscapeClient({ initialData, allIssues: propAl
                         );
                     })()}
 
-                    {!inputTerm && paginationData.totalPages > 1 && (
+                    {paginationData.totalPages > 1 && (
                         <div className="mt-16">
                             {(() => {
                                 const limit = paginationData.limit || 8;
