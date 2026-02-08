@@ -99,13 +99,13 @@ export default function BusinessLandscapePagination({
         <button
           onClick={() => onPageChange(currentPage - 1)}
           disabled={!hasPrevPage || isLoading}
+          aria-label="Go to previous page"
           className={`
             flex items-center px-4 py-2 border text-sm font-medium
             transition-all duration-200 shadow-md cursor-pointer
-            ${
-              hasPrevPage && !isLoading
-                ? "border-gray-300 text-gray-700 bg-white hover:border-kapita-1 hover:text-kapita-1 hover:shadow-lg"
-                : "border-gray-200 text-gray-400 bg-gray-50 cursor-not-allowed shadow-sm"
+            ${hasPrevPage && !isLoading
+              ? "border-gray-300 text-gray-700 bg-white hover:border-kapita-1 hover:text-kapita-1 hover:shadow-lg"
+              : "border-gray-200 text-gray-400 bg-gray-50 cursor-not-allowed shadow-sm"
             }
           `}
         >
@@ -135,10 +135,9 @@ export default function BusinessLandscapePagination({
                 className={`
                   px-3 py-2 text-sm font-medium border min-w-[40px]
                   transition-all duration-200 shadow-md cursor-pointer
-                  ${
-                    isActive
-                      ? "bg-kapita-1 text-white border-kapita-1 shadow-lg"
-                      : isLoading
+                  ${isActive
+                    ? "bg-kapita-1 text-white border-kapita-1 shadow-lg"
+                    : isLoading
                       ? "text-gray-400 cursor-not-allowed border-gray-200 bg-gray-50 shadow-sm"
                       : "text-gray-700 border-gray-300 bg-white hover:text-kapita-1 hover:border-kapita-1 hover:shadow-lg"
                   }
@@ -158,13 +157,13 @@ export default function BusinessLandscapePagination({
         <button
           onClick={() => onPageChange(currentPage + 1)}
           disabled={!hasNextPage || isLoading}
+          aria-label="Go to next page"
           className={`
             flex items-center px-4 py-2 border text-sm font-medium
             transition-all duration-200 shadow-md cursor-pointer
-            ${
-              hasNextPage && !isLoading
-                ? "border-gray-300 text-gray-700 bg-white hover:border-kapita-1 hover:text-kapita-1 hover:shadow-lg"
-                : "border-gray-200 text-gray-400 bg-gray-50 cursor-not-allowed shadow-sm"
+            ${hasNextPage && !isLoading
+              ? "border-gray-300 text-gray-700 bg-white hover:border-kapita-1 hover:text-kapita-1 hover:shadow-lg"
+              : "border-gray-200 text-gray-400 bg-gray-50 cursor-not-allowed shadow-sm"
             }
           `}
         >
@@ -175,11 +174,13 @@ export default function BusinessLandscapePagination({
 
       {/* Page Jump (for mobile) */}
       <div className="flex items-center space-x-2 text-sm sm:hidden">
-        <span className="text-gray-600 font-medium">Page</span>
+        <label htmlFor="page-select" className="text-gray-600 font-medium">Page</label>
         <select
+          id="page-select"
           value={currentPage}
           onChange={(e) => onPageChange(Number(e.target.value))}
           disabled={isLoading}
+          aria-label="Select page number"
           className="px-3 py-2 border border-gray-300 bg-white shadow-md transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-kapita-1 focus:border-kapita-1 focus:shadow-lg"
         >
           {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (

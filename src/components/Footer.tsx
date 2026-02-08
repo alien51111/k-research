@@ -252,7 +252,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-footer-background pt-12">
+    <footer className="bg-footer-background pt-12 min-h-[280px]">
       <div className="container mx-auto px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 2xl:px-16">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-center md:text-left">
           <div className="flex justify-center md:justify-start">
