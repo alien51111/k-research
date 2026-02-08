@@ -297,7 +297,7 @@ export default function BusinessLandscapeClient({ initialData }: BusinessLandsca
                 </div>
             </section>
 
-            <section id="issues-section" className="py-10">
+            <section id="issues-section" className="py-10 min-h-[600px]">
                 <div className="container mx-auto px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 2xl:px-16">
                     {(() => {
                         if (issues.length > 0) {
@@ -322,6 +322,8 @@ export default function BusinessLandscapeClient({ initialData }: BusinessLandsca
                                                                 src={issue.coverImage.url || ""}
                                                                 alt={issue.coverImage.alt || issue.title}
                                                                 fill
+                                                                priority={index < 4}
+                                                                loading={index < 4 ? "eager" : "lazy"}
                                                                 sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
                                                                 className="object-cover transition-transform duration-700 ease-in-out group-hover:scale-110"
                                                             />
