@@ -1,5 +1,19 @@
 # .gitignore
-.next
-node_modules
+
+# Build directories
+.next/
+dist/
+build/
+
+# Dependencies
+node_modules/
+
+# Environment files
+.env*.local
+.env
+
+# Logs
 *.log
-.env*.local.next
+
+# OS files
+.DS_Store
