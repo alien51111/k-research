@@ -8,6 +8,11 @@ import { getLatestReports } from "@/services/publications";
 import { getTextDirection, getDirectionClasses } from "@/utils/textDirection";
 import LoadingIcon from "./LoadingIcon";
 
+// Helper function to check if thumbnail is a Media object
+const isMediaObject = (obj: any): obj is { url: string; width?: number; height?: number; alt?: string } => {
+  return obj && typeof obj === "object" && "url" in obj;
+};
+
 /**
  * Enhanced LatestReports Component with Arabic Support
  *
@@ -192,22 +197,34 @@ export default function LatestReports({ initialData }: LatestReportsProps) {
                 className="group relative flex flex-col overflow-hidden bg-white shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border border-gray-100"
               >
                 {/* Image Section */}
-                <div className="relative h-48 w-full overflow-hidden">
-                  {report.thumbnail?.url ? (
-                    <Image
-                      src={report.thumbnail.url}
-                      alt={report.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      className="object-cover transform group-hover:scale-110 transition-transform duration-500"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-kapita-2 to-kapita-3 flex items-center justify-center">
-                      <span className="text-white font-medium">Report</span>
+                {(() => {
+                  const thumbnail = report.thumbnail;
+                  const isLandscape = isMediaObject(thumbnail) && thumbnail.width && thumbnail.height
+                    ? thumbnail.width > thumbnail.height
+                    : false;
+
+                  const containerAspect = isLandscape ? "aspect-[4/3]" : "aspect-[2/3]";
+                  const imageFit = isLandscape ? "object-contain bg-gray-50/50" : "object-cover";
+
+                  return (
+                    <div className={`relative w-full ${containerAspect} overflow-hidden bg-gray-100 transition-all duration-500`}>
+                      {isMediaObject(thumbnail) && thumbnail.url ? (
+                        <Image
+                          src={thumbnail.url}
+                          alt={report.title}
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                          className={`${imageFit} transform group-hover:scale-110 transition-transform duration-500`}
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-gradient-to-br from-kapita-2 to-kapita-3 flex items-center justify-center">
+                          <span className="text-white font-medium">Report</span>
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-black opacity-10 group-hover:opacity-0 transition-opacity duration-300"></div>
                     </div>
-                  )}
-                  <div className="absolute inset-0 bg-black opacity-10 group-hover:opacity-0 transition-opacity duration-300"></div>
-                </div>
+                  );
+                })()}
 
                 {/* Content Section */}
                 <div className="p-6 flex-grow">

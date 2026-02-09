@@ -95,22 +95,34 @@ export default function PublicationDetailClient({
                         {/* Right Column (mobile first): Cover image */}
                         <div className="order-1 lg:order-2 lg:col-span-2">
                             <div className="relative w-full">
-                                {isMediaObject(publication.thumbnail) && publication.thumbnail.url ? (
-                                    <div className="relative w-full aspect-[2/3] overflow-hidden rounded-2xl shadow-lg">
-                                        <Image
-                                            src={publication.thumbnail.url}
-                                            alt={publication.thumbnail.alt || publication.title}
-                                            fill
-                                            priority
-                                            sizes="(max-width: 1024px) 100vw, 40vw"
-                                            className="object-cover transition-transform duration-300 ease-out hover:scale-105"
-                                        />
-                                    </div>
-                                ) : (
-                                    <div className="relative w-full aspect-[2/3] overflow-hidden rounded-2xl shadow-lg bg-gradient-to-br from-kapita-1/15 via-kapita-2/15 to-kapita-3/15 flex items-center justify-center">
-                                        <span className="text-gray-600">No Cover added</span>
-                                    </div>
-                                )}
+                                {(() => {
+                                    const thumbnail = publication.thumbnail;
+                                    const isLandscape = isMediaObject(thumbnail) && thumbnail.width && thumbnail.height
+                                        ? thumbnail.width > thumbnail.height
+                                        : false;
+
+                                    const containerAspect = isLandscape ? "aspect-[4/3]" : "aspect-[2/3]";
+                                    const imageFit = isLandscape ? "object-contain bg-gray-50/50" : "object-cover";
+
+                                    return (
+                                        <div className={`relative w-full ${containerAspect} overflow-hidden rounded-2xl shadow-lg transition-all duration-500`}>
+                                            {isMediaObject(thumbnail) && thumbnail.url ? (
+                                                <Image
+                                                    src={thumbnail.url}
+                                                    alt={thumbnail.alt || publication.title}
+                                                    fill
+                                                    priority
+                                                    sizes="(max-width: 1024px) 100vw, 40vw"
+                                                    className={`${imageFit} transition-transform duration-300 ease-out hover:scale-105`}
+                                                />
+                                            ) : (
+                                                <div className="w-full h-full bg-gradient-to-br from-kapita-1/15 via-kapita-2/15 to-kapita-3/15 flex items-center justify-center">
+                                                    <span className="text-gray-600">No Cover added</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    );
+                                })()}
                             </div>
                         </div>
 
@@ -173,8 +185,8 @@ export default function PublicationDetailClient({
                                     </div>
                                     {publication.badge && (
                                         <div className={`inline-flex items-center px-4 py-2 font-bold uppercase tracking-wider text-xs ${publication.badge === 'free'
-                                                ? 'bg-green-100 text-green-700'
-                                                : 'bg-amber-100 text-amber-700'
+                                            ? 'bg-green-100 text-green-700'
+                                            : 'bg-amber-100 text-amber-700'
                                             }`}>
                                             {publication.badge}
                                         </div>
@@ -616,24 +628,35 @@ export default function PublicationDetailClient({
                                             className="group relative h-full flex flex-col overflow-hidden bg-white shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border border-gray-100 min-h-[28rem]"
                                         >
                                             {/* Image */}
-                                            <div className="relative w-full aspect-[2/3] overflow-hidden">
-                                                {item.thumbnail &&
-                                                    typeof item.thumbnail === "object" &&
-                                                    item.thumbnail.url ? (
-                                                    <Image
-                                                        src={item.thumbnail.url}
-                                                        alt={item.thumbnail.alt || item.title}
-                                                        fill
-                                                        sizes="(max-width: 768px) 100vw, 33vw"
-                                                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                                                    />
-                                                ) : (
-                                                    <div className="w-full h-full bg-gradient-to-br from-kapita-1/15 via-kapita-2/15 to-kapita-3/15 flex items-center justify-center">
-                                                        <span className="text-gray-400">No image</span>
+                                            {(() => {
+                                                const isLandscape = item.thumbnail && typeof item.thumbnail === "object" && item.thumbnail.width && item.thumbnail.height
+                                                    ? item.thumbnail.width > item.thumbnail.height
+                                                    : false;
+
+                                                const containerAspect = isLandscape ? "aspect-[4/3]" : "aspect-[2/3]";
+                                                const imageFit = isLandscape ? "object-contain bg-gray-50/50" : "object-cover";
+
+                                                return (
+                                                    <div className={`relative w-full ${containerAspect} overflow-hidden transition-all duration-500`}>
+                                                        {item.thumbnail &&
+                                                            typeof item.thumbnail === "object" &&
+                                                            item.thumbnail.url ? (
+                                                            <Image
+                                                                src={item.thumbnail.url}
+                                                                alt={item.thumbnail.alt || item.title}
+                                                                fill
+                                                                sizes="(max-width: 768px) 100vw, 33vw"
+                                                                className={`${imageFit} group-hover:scale-105 transition-transform duration-500`}
+                                                            />
+                                                        ) : (
+                                                            <div className="w-full h-full bg-gradient-to-br from-kapita-1/15 via-kapita-2/15 to-kapita-3/15 flex items-center justify-center">
+                                                                <span className="text-gray-400">No image</span>
+                                                            </div>
+                                                        )}
+                                                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                                                     </div>
-                                                )}
-                                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                                            </div>
+                                                );
+                                            })()}
 
                                             {/* Content */}
                                             <div className="p-6 flex-1 flex flex-col">

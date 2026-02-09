@@ -11,6 +11,8 @@ export interface ResearchArticle {
   updatedAt: string;
   thumbnail?: {
     url: string;
+    width?: number;
+    height?: number;
   };
   category?: {
     name: string;
@@ -58,6 +60,8 @@ export interface Service {
   updatedAt: string;
   thumbnail?: {
     url: string;
+    width?: number;
+    height?: number;
   };
 }
 
@@ -74,6 +78,8 @@ export interface ReportArticle {
   updatedAt: string;
   thumbnail?: {
     url: string;
+    width?: number;
+    height?: number;
   };
   reports_tags?: Array<{
     id: string | number;
@@ -87,9 +93,9 @@ export interface PdfAccessData {
   title: string;
   url?: string;
   source:
-    | "publication"
-    | "business-landscape-issue"
-    | "business-landscape-article";
+  | "publication"
+  | "business-landscape-issue"
+  | "business-landscape-article";
   parentDocumentId?: string;
 }
 

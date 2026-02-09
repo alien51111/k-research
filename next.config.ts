@@ -27,6 +27,31 @@ const nextConfig: NextConfig = {
     }
     return config;
   },
+  async headers() {
+    return [
+      {
+        // Standard Next.js static asset caching
+        source: "/_next/static/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        // Cache for public assets (fonts, images, icons)
+        // This is a safer catch-all that avoids interfering with app routes
+        source: "/:path*((?:svg|jpg|jpeg|png|webp|avif|otf|woff|woff2))",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default withPayload(nextConfig);

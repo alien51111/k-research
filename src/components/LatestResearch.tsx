@@ -8,6 +8,11 @@ import { getLatestResearch } from "@/services/publications";
 import { getTextDirection, getDirectionClasses } from "@/utils/textDirection";
 import LoadingIcon from "./LoadingIcon";
 
+// Helper function to check if thumbnail is a Media object
+const isMediaObject = (obj: any): obj is { url: string; width?: number; height?: number; alt?: string } => {
+  return obj && typeof obj === "object" && "url" in obj;
+};
+
 /**
  * Enhanced LatestResearch Component with Arabic Support
  *
@@ -210,22 +215,34 @@ export default function LatestResearch({ initialData }: LatestResearchProps) {
                 )}
 
                 {/* Image Section */}
-                <div className="relative h-48 w-full overflow-hidden">
-                  {item.thumbnail?.url ? (
-                    <Image
-                      src={item.thumbnail.url}
-                      alt={item.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover transform group-hover:scale-110 transition-transform duration-500"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-kapita-1 to-kapita-3 flex items-center justify-center">
-                      <span className="text-white font-medium">Research</span>
+                {(() => {
+                  const thumbnail = item.thumbnail;
+                  const isLandscape = isMediaObject(thumbnail) && thumbnail.width && thumbnail.height
+                    ? thumbnail.width > thumbnail.height
+                    : false;
+
+                  const containerAspect = isLandscape ? "aspect-[4/3]" : "aspect-[2/3]";
+                  const imageFit = isLandscape ? "object-contain bg-gray-50/50" : "object-cover";
+
+                  return (
+                    <div className={`relative w-full ${containerAspect} overflow-hidden bg-gray-100 transition-all duration-500`}>
+                      {isMediaObject(thumbnail) && thumbnail.url ? (
+                        <Image
+                          src={thumbnail.url}
+                          alt={item.title}
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          className={`${imageFit} transform group-hover:scale-110 transition-transform duration-500`}
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-gradient-to-br from-kapita-1 to-kapita-3 flex items-center justify-center">
+                          <span className="text-white font-medium">Research</span>
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-black opacity-10 group-hover:opacity-0 transition-opacity duration-300"></div>
                     </div>
-                  )}
-                  <div className="absolute inset-0 bg-black opacity-10 group-hover:opacity-0 transition-opacity duration-300"></div>
-                </div>
+                  );
+                })()}
 
                 {/* Content Section */}
                 <div className="p-6 flex-grow">

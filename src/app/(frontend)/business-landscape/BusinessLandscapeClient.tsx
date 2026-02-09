@@ -27,9 +27,9 @@ const SECTORS = [
 ];
 
 const fadeInUp = {
-    initial: { opacity: 0, y: 20 },
+    initial: { opacity: 0, y: 10 },
     animate: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: -20 },
+    exit: { opacity: 0, y: -10 },
 };
 
 interface BusinessLandscapeClientProps {
@@ -173,6 +173,27 @@ export default function BusinessLandscapeClient({ initialData }: BusinessLandsca
         };
     }, [currentPage, searchTerm, selectedSectors]);
 
+    const prefetchPage = async (page: number) => {
+        if (page < 1 || page > paginationData.totalPages) return;
+
+        const params = {
+            page,
+            limit: 8,
+            search: searchTerm,
+            sectors: selectedSectors,
+        };
+        const cacheKey = JSON.stringify(params);
+
+        if (pagesCache.current[cacheKey]) return;
+
+        try {
+            const result = await getBusinessLandscapeIssuesPaginated(params);
+            pagesCache.current[cacheKey] = result;
+        } catch (error) {
+            console.error("Prefetch error:", error);
+        }
+    };
+
     useEffect(() => {
         function onDocClick(e: MouseEvent) {
             if (inputWrapperRef.current && !inputWrapperRef.current.contains(e.target as Node)) {
@@ -204,8 +225,13 @@ export default function BusinessLandscapeClient({ initialData }: BusinessLandsca
     };
 
     const handlePageChange = (page: number) => {
+        if (page === currentPage) return;
         setCurrentPage(page);
-        document.getElementById("issues-section")?.scrollIntoView({ behavior: "smooth" });
+        // Instant scroll for faster feel during pagination
+        window.scrollTo({
+            top: (document.getElementById("issues-section")?.offsetTop || 0) - 100,
+            behavior: "instant" as ScrollBehavior,
+        });
     };
 
     return (
@@ -302,7 +328,7 @@ export default function BusinessLandscapeClient({ initialData }: BusinessLandsca
                     {(() => {
                         if (issues.length > 0) {
                             return (
-                                <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 ${isFetching ? "opacity-70 transition-opacity duration-200" : "opacity-100"}`}>
+                                <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 ${isFetching ? "opacity-70 transition-opacity duration-50" : "opacity-100"}`}>
                                     {issues.map((issue, index) => {
                                         const titleDirection = getTextDirection(issue.title);
                                         const descriptionDirection = getTextDirection(issue.description);
@@ -311,40 +337,59 @@ export default function BusinessLandscapeClient({ initialData }: BusinessLandsca
                                         const highlightedDesc = showHighlight ? getHighlighted(truncateText(issue.description || ""), searchTerm) : truncateText(issue.description || "");
 
                                         return (
-                                            <motion.div key={issue.id} variants={fadeInUp} initial="initial" animate="animate" transition={{ delay: index * 0.05 }}>
+                                            <motion.div key={issue.id} variants={fadeInUp} initial="initial" animate="animate" transition={{ duration: 0.15 }}>
                                                 <Link
                                                     href={`/business-landscape/${issue.slug}`}
                                                     className="group relative h-full flex flex-col overflow-hidden bg-white shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border border-gray-100"
                                                 >
-                                                    <div className="aspect-[2/3] bg-gray-200 relative overflow-hidden">
-                                                        {issue.coverImage && isMediaObject(issue.coverImage) ? (
-                                                            <Image
-                                                                src={issue.coverImage.url || ""}
-                                                                alt={issue.coverImage.alt || issue.title}
-                                                                fill
-                                                                priority={index < 4}
-                                                                loading={index < 4 ? "eager" : "lazy"}
-                                                                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                                                                className="object-cover transition-transform duration-700 ease-in-out group-hover:scale-110"
-                                                            />
-                                                        ) : (
-                                                            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-r from-kapita-1/20 to-kapita-2/20">
-                                                                <span className="text-kapita-1 font-medium">Magazine Cover</span>
+                                                    {(() => {
+                                                        const coverImage = issue.coverImage;
+                                                        const isLandscape = coverImage && isMediaObject(coverImage) && coverImage.width && coverImage.height
+                                                            ? coverImage.width > coverImage.height
+                                                            : false;
+
+                                                        const containerAspect = isLandscape ? "aspect-[4/3]" : "aspect-[2/3]";
+                                                        const imageFit = isLandscape ? "object-contain bg-gray-50/50" : "object-cover";
+                                                        const containerBg = isLandscape ? "bg-gray-50/50" : "bg-gray-200"; // Consistent background for contained images
+
+                                                        return (
+                                                            <div className={`relative w-full ${containerAspect} ${containerBg} overflow-hidden transition-all duration-500`}>
+                                                                {coverImage && isMediaObject(coverImage) ? (
+                                                                    <Image
+                                                                        src={coverImage.url || ""}
+                                                                        alt={coverImage.alt || issue.title}
+                                                                        fill
+                                                                        priority={index < 4}
+                                                                        loading={index < 4 ? "eager" : "lazy"}
+                                                                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                                                                        className={`${imageFit} transition-transform duration-700 ease-in-out group-hover:scale-110`}
+                                                                    />
+                                                                ) : (
+                                                                    <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-r from-kapita-1/20 to-kapita-2/20">
+                                                                        <span className="text-kapita-1 font-medium text-sm">Magazine Cover</span>
+                                                                    </div>
+                                                                )}
+                                                                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300" />
                                                             </div>
-                                                        )}
-                                                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300" />
-                                                        <div className="absolute bottom-0 left-0 right-0 bg-kapita-1 text-white py-2 px-4 shadow-lg transform translate-y-0 transition-transform duration-300 group-hover:bg-kapita-1/90">
-                                                            <div className="flex justify-between items-center">
-                                                                <span className="font-bold flex items-center text-sm md:text-base">
-                                                                    <svg className="w-4 h-4 mr-1 md:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                                                                    </svg>
-                                                                    {issue.issueNumber}
-                                                                </span>
-                                                                <span className="text-xs uppercase tracking-wider font-semibold opacity-90">
-                                                                    {new Date(issue.publishedAt).toLocaleDateString("en-US", { year: "numeric", month: "short" })}
-                                                                </span>
-                                                            </div>
+                                                        );
+                                                    })()}
+
+                                                    <div className="absolute top-[calc(100%/1.5)] group-hover:top-full transition-all duration-300 pointer-events-none z-10 w-full">
+                                                        {/* This spacer helps keep the bottom bar positioned correctly when aspect ratio changes if needed, 
+                                                            but since we use absolute positioning for the bar below, we'll keep it simple. */}
+                                                    </div>
+
+                                                    <div className="relative">
+                                                        <div className="bg-kapita-1 text-white py-2 px-4 shadow-lg flex justify-between items-center group-hover:bg-kapita-1/90 transition-colors duration-300">
+                                                            <span className="font-bold flex items-center text-sm md:text-base">
+                                                                <svg className="w-4 h-4 mr-1 md:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                                                </svg>
+                                                                {issue.issueNumber}
+                                                            </span>
+                                                            <span className="text-xs uppercase tracking-wider font-semibold opacity-90">
+                                                                {new Date(issue.publishedAt).toLocaleDateString("en-US", { year: "numeric", month: "short" })}
+                                                            </span>
                                                         </div>
                                                     </div>
 
@@ -396,6 +441,7 @@ export default function BusinessLandscapeClient({ initialData }: BusinessLandsca
                                         startItem={startItem}
                                         endItem={endItem}
                                         isLoading={isFetching}
+                                        onPrefetchPage={prefetchPage}
                                     />
                                 );
                             })()}

@@ -6,7 +6,17 @@ import Image from "next/image";
 import type { ResearchArticle } from "@/types";
 import { getPublicationsPaginated } from "@/services/publications";
 import Pagination from "@/components/Pagination";
+import type { Media } from "@/payload-types";
 import { getTextDirection } from "@/utils/textDirection";
+
+// Type guard for Media objects
+const isMediaObject = (thumbnail: any): thumbnail is Media => {
+    return (
+        typeof thumbnail !== "string" &&
+        thumbnail !== null &&
+        typeof thumbnail === "object"
+    );
+};
 
 const SECTORS = [
     "Retail & E-commerce",
@@ -227,24 +237,43 @@ export default function PublicationsClient({ initialData }: PublicationsClientPr
                                             </div>
                                         )}
 
-                                        <div className="aspect-[2/3] bg-gray-200 relative overflow-hidden">
-                                            {item.thumbnail ? (
-                                                <Image
-                                                    src={item.thumbnail.url}
-                                                    alt={item.title}
-                                                    fill
-                                                    priority={index < 2}
-                                                    loading={index < 2 ? "eager" : "lazy"}
-                                                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                                                    className="object-cover transition-transform duration-700 ease-in-out group-hover:scale-110"
-                                                />
-                                            ) : (
-                                                <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-r from-kapita-1/20 to-kapita-2/20">
-                                                    <span className="text-kapita-1 font-medium">Publication Image</span>
+                                        {/* Image Container with Dynamic Aspect Ratio */}
+                                        {(() => {
+                                            const thumbnail = item.thumbnail;
+                                            // Robust metadata check for dimensions
+                                            const width = isMediaObject(thumbnail) ? thumbnail.width : 0;
+                                            const height = isMediaObject(thumbnail) ? thumbnail.height : 0;
+                                            const isLandscape = width && height ? width > height : false;
+
+                                            // Inline style for aspectRatio is more reliable for dynamic ratios in some environments
+                                            const aspectRatio = isLandscape ? "4 / 3" : "2 / 3";
+                                            const imageFit = isLandscape ? "object-contain bg-gray-50/50" : "object-cover";
+
+                                            return (
+                                                <div
+                                                    className="relative w-full bg-gray-200 overflow-hidden transition-all duration-500"
+                                                    style={{ aspectRatio }}
+                                                    data-test-ratio={aspectRatio}
+                                                >
+                                                    {isMediaObject(thumbnail) && thumbnail.url ? (
+                                                        <Image
+                                                            src={thumbnail.url}
+                                                            alt={item.title}
+                                                            fill
+                                                            priority={index < 2}
+                                                            loading={index < 2 ? "eager" : "lazy"}
+                                                            sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                                            className={`${imageFit} transition-transform duration-700 ease-in-out group-hover:scale-110`}
+                                                        />
+                                                    ) : (
+                                                        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-r from-kapita-1/20 to-kapita-2/20">
+                                                            <span className="text-kapita-1 font-medium">Publication Image</span>
+                                                        </div>
+                                                    )}
+                                                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300" />
                                                 </div>
-                                            )}
-                                            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300" />
-                                        </div>
+                                            );
+                                        })()}
 
                                         <div className="p-6 flex-grow">
                                             <h3

@@ -19,6 +19,8 @@ export interface ResearchArticle {
   updatedAt: string;
   thumbnail?: {
     url: string;
+    width?: number;
+    height?: number;
   };
   category?: {
     name: string;
@@ -47,6 +49,8 @@ export interface ReportArticle {
   updatedAt: string;
   thumbnail?: {
     url: string;
+    width?: number;
+    height?: number;
   };
 }
 
@@ -63,6 +67,8 @@ export interface Service {
   updatedAt: string;
   thumbnail?: {
     url: string;
+    width?: number;
+    height?: number;
   };
 }
 

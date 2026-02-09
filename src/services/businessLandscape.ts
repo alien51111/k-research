@@ -40,7 +40,7 @@ export async function getBusinessLandscapeIssues(): Promise<
   try {
     const baseUrl = getApiBaseUrl();
     const response = await fetch(
-      `${baseUrl}/api/business_landscape_issues?depth=1&where[status][equals]=published&limit=100&sort=-issueNumber`
+      `${baseUrl}/api/business_landscape_issues?depth=1&where[status][equals]=published&limit=100&sort=-publishedAt`
     );
     if (!response.ok) {
       throw new Error(
@@ -49,12 +49,9 @@ export async function getBusinessLandscapeIssues(): Promise<
     }
     const data = await response.json();
 
-    // Sort by issue number in descending order (highest first)
-    // Keep internal sorting as fallback for string-based issue numbers
+    // Sort by publishedAt in descending order (highest first) as secondary sort
     const sortedDocs = data.docs.sort((a: BusinessLandscapeIssue, b: BusinessLandscapeIssue) => {
-      const aNumber = parseInt(a.issueNumber) || 0;
-      const bNumber = parseInt(b.issueNumber) || 0;
-      return bNumber - aNumber;
+      return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
     });
 
     return sortedDocs;
@@ -76,7 +73,7 @@ export async function getBusinessLandscapeIssuesPaginated(
       "where[status][equals]": "published",
       limit: limit.toString(),
       page: page.toString(),
-      sort: "-issueNumber", // Let server handle sorting
+      sort: "-publishedAt", // Let server handle sorting
     });
 
     // 1. Sector Filtering (Server-Side)

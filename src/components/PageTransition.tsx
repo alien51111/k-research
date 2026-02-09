@@ -16,32 +16,27 @@ interface PageTransitionProps {
 export default function PageTransition({ children }: PageTransitionProps) {
   const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
-  const hasNavigated = useRef(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  useEffect(() => {
-    if (mounted) {
-      hasNavigated.current = true;
-    }
-  }, [pathname, mounted]);
-
-  // Content always visible - animations only on navigation
+  // Content transition variants - snappy but smooth
   const contentVariants: Variants = {
-    initial: hasNavigated.current
-      ? { opacity: 0, y: 15 }
-      : { opacity: 1, y: 0 },
+    initial: { opacity: 0, y: 10 },
     animate: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] }
+      transition: {
+        duration: 0.4,
+        ease: [0.23, 1, 0.32, 1] as const,
+        delay: 0.2 // Slightly increased to match new curtain timing
+      }
     },
     exit: {
       opacity: 0,
-      y: -15,
-      transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] }
+      y: -10,
+      transition: { duration: 0.25, ease: [0.23, 1, 0.32, 1] as const }
     },
   };
 
@@ -51,25 +46,56 @@ export default function PageTransition({ children }: PageTransitionProps) {
     exit: { scaleY: 1 },
   };
 
+  // Sharper ease for the curtain move
+  const curtainTransition = {
+    duration: 0.55,
+    ease: [0.645, 0.045, 0.355, 1] as const, // easeInOutQuart for a more premium "pop"
+  };
+
+  if (!mounted) return <>{children}</>;
+
   return (
-    <AnimatePresence mode="wait" initial={false}>
+    <AnimatePresence mode="wait">
       <motion.div
         key={pathname}
         initial="initial"
         animate="animate"
         exit="exit"
         variants={contentVariants}
+        className="relative"
       >
         {children}
 
-        {/* Overlay only after navigation */}
-        {hasNavigated.current && (
-          <motion.div
-            variants={overlayVariants}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 bg-kapita-1 origin-top z-50 pointer-events-none"
-          />
-        )}
+        {/* Triple Layer Curtain - Optimized Timing */}
+        {/* Layer 1 - Brand Blue */}
+        <motion.div
+          variants={overlayVariants}
+          transition={{
+            ...curtainTransition,
+            delay: 0.1, // Small base delay before going up
+          }}
+          className="fixed inset-0 bg-kapita-3 origin-top z-[10000] pointer-events-none"
+        />
+
+        {/* Layer 2 - Brand Orange */}
+        <motion.div
+          variants={overlayVariants}
+          transition={{
+            ...curtainTransition,
+            delay: 0.15, // Base delay + staggered offset
+          }}
+          className="fixed inset-0 bg-kapita-4 origin-top z-[9999] pointer-events-none"
+        />
+
+        {/* Layer 3 - Brand Blue */}
+        <motion.div
+          variants={overlayVariants}
+          transition={{
+            ...curtainTransition,
+            delay: 0.2, // Base delay + staggered offset
+          }}
+          className="fixed inset-0 bg-kapita-3 origin-top z-[9998] pointer-events-none"
+        />
       </motion.div>
     </AnimatePresence>
   );

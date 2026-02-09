@@ -140,22 +140,34 @@ export default function BusinessLandscapeDetailClient({
             {/* Right Column (mobile first): Cover image */}
             <div className="order-1 lg:order-2 lg:col-span-2">
               <div className="relative w-full">
-                {isMediaObject(issue.coverImage) && issue.coverImage.url ? (
-                  <div className="relative w-full aspect-[2/3] overflow-hidden rounded-2xl shadow-lg">
-                    <Image
-                      src={issue.coverImage.url}
-                      alt={issue.coverImage.alt || issue.title}
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 100vw, 40vw"
-                      className="object-cover transition-transform duration-300 ease-out hover:scale-105"
-                    />
-                  </div>
-                ) : (
-                  <div className="relative w-full aspect-[2/3] overflow-hidden rounded-2xl shadow-lg bg-gradient-to-br from-kapita-1/15 via-kapita-2/15 to-kapita-3/15 flex items-center justify-center">
-                    <span className="text-gray-600">No Cover added</span>
-                  </div>
-                )}
+                {(() => {
+                  const coverImage = issue.coverImage;
+                  const isLandscape = isMediaObject(coverImage) && coverImage.width && coverImage.height
+                    ? coverImage.width > coverImage.height
+                    : false;
+
+                  const containerAspect = isLandscape ? "aspect-[4/3]" : "aspect-[2/3]";
+                  const imageFit = isLandscape ? "object-contain bg-gray-50/50" : "object-cover";
+
+                  return (
+                    <div className={`relative w-full ${containerAspect} overflow-hidden rounded-2xl shadow-lg transition-all duration-500`}>
+                      {isMediaObject(coverImage) && coverImage.url ? (
+                        <Image
+                          src={coverImage.url}
+                          alt={coverImage.alt || issue.title}
+                          fill
+                          priority
+                          sizes="(max-width: 1024px) 100vw, 40vw"
+                          className={`${imageFit} transition-transform duration-300 ease-out hover:scale-105`}
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-gradient-to-br from-kapita-1/15 via-kapita-2/15 to-kapita-3/15 flex items-center justify-center">
+                          <span className="text-gray-600">No Cover added</span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             </div>
 
@@ -1143,39 +1155,50 @@ export default function BusinessLandscapeDetailClient({
                       href={`/business-landscape/${relatedIssue.slug}`}
                       className="group relative h-full flex flex-col overflow-hidden bg-white shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border border-gray-100"
                     >
-                      <div className="aspect-[3/4] bg-gray-200 relative overflow-hidden">
-                        {isMediaObject(relatedIssue.coverImage) &&
-                          relatedIssue.coverImage.url ? (
-                          <Image
-                            src={relatedIssue.coverImage.url}
-                            alt={
-                              relatedIssue.coverImage.alt || relatedIssue.title
-                            }
-                            fill
-                            className="object-cover transition-transform duration-700 ease-in-out group-hover:scale-110"
-                          />
-                        ) : (
-                          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-r from-kapita-1/20 to-kapita-2/20">
-                            <span className="text-kapita-1 font-medium text-sm">
-                              Magazine Cover
-                            </span>
+                      {(() => {
+                        const isLandscape = isMediaObject(relatedIssue.coverImage) && relatedIssue.coverImage.width && relatedIssue.coverImage.height
+                          ? relatedIssue.coverImage.width > relatedIssue.coverImage.height
+                          : false;
+
+                        const containerAspect = isLandscape ? "aspect-[4/3]" : "aspect-[2/3]";
+                        const imageFit = isLandscape ? "object-contain bg-gray-50/50" : "object-cover";
+
+                        return (
+                          <div className={`relative w-full ${containerAspect} bg-gray-200 overflow-hidden transition-all duration-500`}>
+                            {isMediaObject(relatedIssue.coverImage) &&
+                              relatedIssue.coverImage.url ? (
+                              <Image
+                                src={relatedIssue.coverImage.url}
+                                alt={
+                                  relatedIssue.coverImage.alt || relatedIssue.title
+                                }
+                                fill
+                                className={`${imageFit} transition-transform duration-700 ease-in-out group-hover:scale-110`}
+                              />
+                            ) : (
+                              <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-r from-kapita-1/20 to-kapita-2/20">
+                                <span className="text-kapita-1 font-medium text-sm">
+                                  Magazine Cover
+                                </span>
+                              </div>
+                            )}
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300" />
                           </div>
-                        )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300" />
-                        <div className="absolute bottom-0 left-0 right-0 bg-kapita-1 text-white py-1.5 px-3">
-                          <div className="flex justify-between items-center">
-                            <span className="font-medium text-sm">
-                              {relatedIssue.issueNumber}
-                            </span>
-                            <span className="text-xs">
-                              {new Date(
-                                relatedIssue.publishedAt
-                              ).toLocaleDateString("en-US", {
-                                year: "numeric",
-                                month: "short",
-                              })}
-                            </span>
-                          </div>
+                        );
+                      })()}
+                      <div className="absolute bottom-0 left-0 right-0 bg-kapita-1 text-white py-1.5 px-3">
+                        <div className="flex justify-between items-center">
+                          <span className="font-medium text-sm">
+                            {relatedIssue.issueNumber}
+                          </span>
+                          <span className="text-xs">
+                            {new Date(
+                              relatedIssue.publishedAt
+                            ).toLocaleDateString("en-US", {
+                              year: "numeric",
+                              month: "short",
+                            })}
+                          </span>
                         </div>
                       </div>
 
@@ -1289,7 +1312,6 @@ export default function BusinessLandscapeDetailClient({
         </motion.section>
       )}
 
-      {/* PDF Access Modal */}
       {/* PDF Access Modal */}
       {pdfData && (
         <PdfAccessModal

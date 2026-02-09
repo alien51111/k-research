@@ -54,7 +54,7 @@ export default async function BusinessLandscape() {
           equals: "published",
         },
       },
-      sort: "-issueNumber",
+      sort: "-publishedAt",
       limit: 8,
       page: 1,
       depth: 1,

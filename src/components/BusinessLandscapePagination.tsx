@@ -14,6 +14,7 @@ interface BusinessLandscapePaginationProps {
   startItem: number;
   endItem: number;
   isLoading?: boolean;
+  onPrefetchPage?: (page: number) => void;
 }
 
 /**
@@ -37,6 +38,7 @@ export default function BusinessLandscapePagination({
   startItem,
   endItem,
   isLoading = false,
+  onPrefetchPage,
 }: BusinessLandscapePaginationProps) {
   // Don't render if there's only one page or no data
   if (totalPages <= 1) return null;
@@ -84,7 +86,7 @@ export default function BusinessLandscapePagination({
       className="flex flex-col items-center space-y-6 py-8"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.3 }}
+      transition={{ duration: 0.15 }}
     >
       {/* Results Summary */}
       <div className="text-sm text-gray-600 text-center">
@@ -98,6 +100,7 @@ export default function BusinessLandscapePagination({
         {/* Previous Button */}
         <button
           onClick={() => onPageChange(currentPage - 1)}
+          onMouseEnter={() => hasPrevPage && onPrefetchPage?.(currentPage - 1)}
           disabled={!hasPrevPage || isLoading}
           aria-label="Go to previous page"
           className={`
@@ -131,6 +134,7 @@ export default function BusinessLandscapePagination({
               <button
                 key={pageNumber}
                 onClick={() => onPageChange(pageNumber)}
+                onMouseEnter={() => pageNumber !== currentPage && onPrefetchPage?.(pageNumber)}
                 disabled={isLoading}
                 className={`
                   px-3 py-2 text-sm font-medium border min-w-[40px]
@@ -156,6 +160,7 @@ export default function BusinessLandscapePagination({
         {/* Next Button */}
         <button
           onClick={() => onPageChange(currentPage + 1)}
+          onMouseEnter={() => hasNextPage && onPrefetchPage?.(currentPage + 1)}
           disabled={!hasNextPage || isLoading}
           aria-label="Go to next page"
           className={`
