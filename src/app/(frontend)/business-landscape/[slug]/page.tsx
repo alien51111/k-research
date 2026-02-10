@@ -21,9 +21,17 @@ export async function generateStaticParams() {
       select: { slug: true },
     });
 
-    return issues.docs.map((issue) => ({
-      slug: issue.slug,
-    }));
+    if (!issues.docs) {
+      return [];
+    }
+
+    return issues.docs.map((issue) => {
+      // Ensure slug exists before returning
+      if (!issue.slug) return null;
+      return {
+        slug: issue.slug,
+      };
+    }).filter(Boolean); // Filter out nulls
   } catch (error) {
     console.error("Error generating static params for business landscape:", error);
     return [];

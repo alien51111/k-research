@@ -168,7 +168,7 @@ export default function BusinessLandscapeClient({ initialData }: BusinessLandsca
 
     // ── Local UI State (only for controlled inputs) ──
     const [inputTerm, setInputTerm] = useState(searchParams.get("search") || "");
-    const [suggestions, _setSuggestions] = useState<BusinessLandscapeIssue[]>([]);
+    const [suggestions] = useState<BusinessLandscapeIssue[]>([]);
     const [suggestionsOpen, setSuggestionsOpen] = useState(false);
     const inputWrapperRef = useRef<HTMLDivElement | null>(null);
     const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
