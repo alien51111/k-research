@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { RichText } from "@/components/RichText";
 import type { BusinessLandscapeIssue, Media } from "@/payload-types";
+import { isMediaObject } from "@/utils/payload";
 
 interface BodyContentProps {
   bodyContent?: BusinessLandscapeIssue["bodyContent"];
@@ -25,14 +26,7 @@ interface BodyContentBlock {
   openInNewTab?: boolean | null;
 }
 
-// Type guard for Media objects
-const isMediaObject = (
-  media: string | Media | null | undefined
-): media is Media => {
-  return (
-    media !== null && typeof media !== "string" && typeof media === "object"
-  );
-};
+
 
 export default function BodyContentRenderer({ bodyContent }: BodyContentProps) {
   if (!bodyContent || !Array.isArray(bodyContent) || bodyContent.length === 0) {

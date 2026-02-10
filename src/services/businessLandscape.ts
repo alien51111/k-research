@@ -69,7 +69,7 @@ export async function getBusinessLandscapeIssuesPaginated(
     const baseUrl = getApiBaseUrl();
 
     const queryParams = new URLSearchParams({
-      depth: "1",
+      depth: "2",
       "where[status][equals]": "published",
       limit: limit.toString(),
       page: page.toString(),

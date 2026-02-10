@@ -397,25 +397,25 @@ export default function PublicationDetailClient({
                                                                 clipRule="evenodd"
                                                             />
                                                         </motion.svg>
-                                                        <div className="flex-1 text-left min-w-0">
-                                                            <div className="font-medium break-words">
+                                                        <span className="flex-1 text-left min-w-0 block">
+                                                            <span className="font-medium break-words block">
                                                                 {attachment.title ||
                                                                     attachment.filename ||
                                                                     `Document ${index + 1}`}
-                                                            </div>
+                                                            </span>
                                                             {attachment.description && (
-                                                                <div className="text-sm opacity-80 break-words">
+                                                                <span className="text-sm opacity-80 break-words block">
                                                                     {attachment.description}
-                                                                </div>
+                                                                </span>
                                                             )}
-                                                            <div className="text-xs opacity-70">
+                                                            <span className="text-xs opacity-70 block">
                                                                 PDF •{" "}
                                                                 {attachment.filesize
                                                                     ? Math.round(attachment.filesize / 1024) +
                                                                     " KB"
                                                                     : "Unknown size"}
-                                                            </div>
-                                                        </div>
+                                                            </span>
+                                                        </span>
                                                         <motion.svg
                                                             className="w-4 h-4 ml-2"
                                                             fill="none"

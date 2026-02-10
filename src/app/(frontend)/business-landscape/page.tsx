@@ -1,16 +1,35 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { getPayload } from "payload";
 import config from "../../../../payload.config";
-import type { Media, BusinessLandscapeIssue } from "@/payload-types";
+import type { BusinessLandscapeIssue } from "@/payload-types";
+import { isMediaObject } from "@/utils/payload";
 import { getTextDirection, getDirectionClasses } from "@/utils/textDirection";
 import BusinessLandscapeClient from "./BusinessLandscapeClient";
 
 // ISR: Revalidate every hour (3600 seconds)
 export const revalidate = 3600;
 
-export default async function BusinessLandscape() {
-  // Helper function to truncate text elegantly
+type Args = {
+  searchParams: Promise<{
+    page?: string;
+    search?: string;
+    sectors?: string | string[];
+  }>;
+};
+
+export default async function BusinessLandscape({ searchParams }: Args) {
+  const parsedParams = await searchParams;
+  const currentPage = Number(parsedParams.page) || 1;
+  const searchTerm = parsedParams.search || "";
+  const sectors = parsedParams.sectors
+    ? Array.isArray(parsedParams.sectors)
+      ? parsedParams.sectors
+      : [parsedParams.sectors]
+    : [];
+
+  // Helper to truncate text elegantly
   const truncateText = (text: string, maxLength: number = 180): string => {
     if (text.length <= maxLength) return text;
     const lastSpaceIndex = text.lastIndexOf(" ", maxLength);
@@ -19,19 +38,7 @@ export default async function BusinessLandscape() {
     return text.substring(0, cutIndex).trim() + "...";
   };
 
-  // Type guard for Media objects
-  const isMediaObject = (
-    coverImage: string | Media | null | undefined
-  ): coverImage is Media => {
-    return (
-      coverImage !== null &&
-      coverImage !== undefined &&
-      typeof coverImage !== "string" &&
-      typeof coverImage === "object"
-    );
-  };
-
-  // Initial data fetch on the server using Payload Local API
+  // Initial data fetch on the server using Payload Local API with Search Params
   let initialPaginatedData = {
     docs: [] as BusinessLandscapeIssue[],
     totalDocs: 0,
@@ -47,21 +54,68 @@ export default async function BusinessLandscape() {
 
   try {
     const payload = await getPayload({ config });
+
+    // Construct valid Payload queries
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const where: any = {
+      and: [
+        {
+          status: {
+            equals: "published",
+          },
+        },
+      ],
+    };
+
+    if (searchTerm) {
+      where.and.push({
+        or: [
+          {
+            title: {
+              like: searchTerm,
+            },
+          },
+          {
+            description: {
+              like: searchTerm,
+            },
+          },
+        ],
+      });
+    }
+
+    if (sectors.length > 0) {
+      where.and.push({
+        sectors: {
+          in: sectors,
+        },
+      });
+    }
+
     const result = await payload.find({
       collection: "business_landscape_issues",
-      where: {
-        status: {
-          equals: "published",
-        },
-      },
+      where,
       sort: "-publishedAt",
       limit: 8,
-      page: 1,
+      page: currentPage,
       depth: 1,
+      select: {
+        title: true,
+        slug: true,
+        issueNumber: true,
+        publishedAt: true,
+        description: true,
+        coverImage: true,
+        tags: true,
+      },
     });
 
+    // The result.docs will now only contain the selected fields.
+    // We can cast it to BusinessLandscapeIssue[] or let it be partial.
+    const sanitizedDocs = result.docs as BusinessLandscapeIssue[];
+
     initialPaginatedData = {
-      docs: result.docs as BusinessLandscapeIssue[],
+      docs: sanitizedDocs,
       totalDocs: result.totalDocs,
       limit: result.limit,
       totalPages: result.totalPages,
@@ -253,7 +307,9 @@ export default async function BusinessLandscape() {
       </section>
 
       {/* Client Component for interactive parts */}
-      <BusinessLandscapeClient initialData={initialPaginatedData} />
+      <Suspense fallback={<div className="min-h-[600px]" />}>
+        <BusinessLandscapeClient initialData={initialPaginatedData} />
+      </Suspense>
     </>
   );
 }

@@ -23,7 +23,7 @@ export function RichText({ data, className }: RichTextProps) {
 
       // Get all paragraphs, headings, list items, and blockquotes
       const elements = container.querySelectorAll(
-        "p, h1, h2, h3, h4, h5, h6, li, blockquote"
+        "p, h1, h2, h3, h4, h5, h6, li, blockquote, .rich-text-paragraph"
       );
 
       elements.forEach((element) => {
@@ -85,7 +85,31 @@ export function RichText({ data, className }: RichTextProps) {
       className={`prose prose-lg prose-gray max-w-none directional-rich-text ${className || ""
         }`}
     >
-      <RichTextConverter data={data} />
+      <RichTextConverter
+        data={data}
+        converters={({ defaultConverters }) => ({
+          ...defaultConverters,
+          paragraph: ({ node, nodesToJSX }) => (
+            <div className="mb-4 relative rich-text-paragraph">
+              {nodesToJSX({ nodes: node.children })}
+            </div>
+          ),
+          heading: ({ node, nodesToJSX }) => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const Tag = node.tag as any;
+            return (
+              <Tag className="font-bold mb-4">
+                {nodesToJSX({ nodes: node.children })}
+              </Tag>
+            );
+          },
+          quote: ({ node, nodesToJSX }) => (
+            <blockquote className="border-l-4 border-gray-300 pl-4 italic my-4">
+              {nodesToJSX({ nodes: node.children })}
+            </blockquote>
+          ),
+        })}
+      />
     </div>
   );
 }

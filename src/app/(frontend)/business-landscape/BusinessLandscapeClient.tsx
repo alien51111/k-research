@@ -1,15 +1,13 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useTransition, memo } from "react";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import {
-    getBusinessLandscapeIssues,
-    getBusinessLandscapeIssuesPaginated,
-    type BusinessLandscapeIssuesPaginatedResponse,
-} from "@/services/businessLandscape";
-import type { BusinessLandscapeIssue, Media } from "@/payload-types";
+import { type BusinessLandscapeIssuesPaginatedResponse } from "@/services/businessLandscape";
+import type { BusinessLandscapeIssue } from "@/payload-types";
+import { isMediaObject } from "@/utils/payload";
 import { getTextDirection, getDirectionClasses } from "@/utils/textDirection";
 import BusinessLandscapePagination from "@/components/BusinessLandscapePagination";
 
@@ -37,31 +35,174 @@ interface BusinessLandscapeClientProps {
     allIssues?: BusinessLandscapeIssue[];
 }
 
+// ── Memoized Card Component ──
+interface IssueCardProps {
+    issue: BusinessLandscapeIssue;
+    index: number;
+    searchQuery: string;
+    truncateText: (text: string, maxLength?: number) => string;
+    getHighlighted: (text: string, query: string) => React.ReactNode;
+}
+
+const IssueCard = memo(function IssueCard({ issue, index, searchQuery, truncateText, getHighlighted }: IssueCardProps) {
+    const titleDirection = getTextDirection(issue.title);
+    const descriptionDirection = getTextDirection(issue.description);
+    const highlightedTitle = searchQuery ? getHighlighted(issue.title || "", searchQuery) : issue.title;
+    const highlightedDesc = searchQuery ? getHighlighted(truncateText(issue.description || ""), searchQuery) : truncateText(issue.description || "");
+
+    const coverImage = issue.coverImage;
+    const isLandscape = coverImage && isMediaObject(coverImage) && coverImage.width && coverImage.height
+        ? coverImage.width > coverImage.height
+        : false;
+
+    return (
+        <motion.div variants={fadeInUp} initial="initial" animate="animate" transition={{ duration: 0.15 }}>
+            <Link
+                href={`/business-landscape/${issue.slug}`}
+                prefetch={true}
+                className="group relative h-full flex flex-col overflow-hidden bg-white shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border border-gray-100"
+            >
+                <div className="relative w-full aspect-[2/3] bg-gray-200 overflow-hidden group transition-all duration-500">
+                    {coverImage && isMediaObject(coverImage) ? (
+                        <>
+                            {/* Blurred background layer for landscape images */}
+                            {isLandscape && (
+                                <div className="absolute inset-0 overflow-hidden">
+                                    <Image
+                                        src={coverImage.url || ""}
+                                        alt=""
+                                        fill
+                                        className="object-cover blur-xl scale-110 opacity-50"
+                                        aria-hidden="true"
+                                    />
+                                </div>
+                            )}
+                            {/* Main image */}
+                            <Image
+                                src={coverImage.url || ""}
+                                alt={coverImage.alt || issue.title}
+                                fill
+                                priority={index < 4}
+                                loading={index < 4 ? "eager" : "lazy"}
+                                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                                className={`${isLandscape ? "object-contain z-10" : "object-cover"} transition-transform duration-700 ease-in-out group-hover:scale-105`}
+                            />
+                        </>
+                    ) : (
+                        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-r from-kapita-1/5 to-kapita-2/5">
+                            <span className="text-kapita-1/40 font-bold text-lg uppercase tracking-widest">No Cover</span>
+                        </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 z-20" />
+                </div>
+
+                <div className="absolute top-[calc(100%/1.5)] group-hover:top-full transition-all duration-300 pointer-events-none z-10 w-full" />
+
+                <div className="relative">
+                    <div className="bg-kapita-1 text-white py-2 px-4 shadow-lg flex justify-between items-center group-hover:bg-kapita-1/90 transition-colors duration-300">
+                        <span className="font-bold flex items-center text-sm md:text-base">
+                            <svg className="w-4 h-4 mr-1 md:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                            </svg>
+                            {issue.issueNumber}
+                        </span>
+                        <span className="text-xs uppercase tracking-wider font-semibold opacity-90">
+                            {new Date(issue.publishedAt).toLocaleDateString("en-US", { year: "numeric", month: "short" })}
+                        </span>
+                    </div>
+                </div>
+
+                <div className="p-6 flex flex-col flex-grow">
+                    <h3 className={`text-lg md:text-xl font-bold mb-3 group-hover:text-kapita-1 transition-colors duration-300 break-words line-clamp-2 ${getDirectionClasses(titleDirection)}`} dir={titleDirection}>
+                        {highlightedTitle}
+                    </h3>
+                    <div className="h-1 w-12 bg-kapita-1 mb-4 group-hover:w-full transition-all duration-500 ease-in-out" />
+                    <p className={`text-sm md:text-base text-gray-600 mb-6 flex-grow leading-relaxed line-clamp-3 ${getDirectionClasses(descriptionDirection)}`} dir={descriptionDirection}>
+                        {highlightedDesc}
+                    </p>
+
+                    {issue.tags && issue.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-2 mb-4 mt-auto">
+                            {issue.tags.slice(0, 2).map((tag, i) => {
+                                const tagName = typeof tag === "object" && tag?.name ? tag.name : "";
+                                if (!tagName) return null;
+                                return (
+                                    <span key={i} className="inline-block bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded font-medium">
+                                        #{tagName}
+                                    </span>
+                                );
+                            })}
+                            {issue.tags.length > 2 && (
+                                <span className="inline-block bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded font-medium">
+                                    +{issue.tags.length - 2} more
+                                </span>
+                            )}
+                        </div>
+                    )}
+                    <div className="flex items-center justify-between mt-auto pt-4 border-t border-gray-50">
+                        <span className="text-xs font-bold text-kapita-1 uppercase tracking-widest group-hover:translate-x-2 transition-transform duration-300 flex items-center">
+                            Read Issue
+                            <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                            </svg>
+                        </span>
+                    </div>
+                </div>
+            </Link>
+        </motion.div>
+    );
+});
+
 export default function BusinessLandscapeClient({ initialData }: BusinessLandscapeClientProps) {
-    const [inputTerm, setInputTerm] = useState("");
-    const [searchTerm, setSearchTerm] = useState("");
-    const [selectedSectors, setSelectedSectors] = useState<string[]>([]);
+    const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+    const [isPending, startTransition] = useTransition();
 
-    // Cache for pagination: key = stringified params, value = response
-    const pagesCache = useRef<Record<string, BusinessLandscapeIssuesPaginatedResponse>>({});
+    // ── Single Source of Truth ──
+    // Data comes from server props (initialData), which refreshes on every
+    // server render triggered by URL changes via router.push.
+    const issues = initialData.docs;
+    const paginationData = initialData;
+    const currentPage = initialData.page;
 
-    // Current display state
-    const [issues, setIssues] = useState<BusinessLandscapeIssue[]>(initialData.docs);
-    const [isFetching, setIsFetching] = useState(false);
-    const [currentPage, setCurrentPage] = useState(initialData.page);
-    const [paginationData, setPaginationData] = useState<BusinessLandscapeIssuesPaginatedResponse>(initialData);
-
-    // Search suggestions
-    const [suggestions, setSuggestions] = useState<BusinessLandscapeIssue[]>([]);
+    // ── Local UI State (only for controlled inputs) ──
+    const [inputTerm, setInputTerm] = useState(searchParams.get("search") || "");
+    const [suggestions, _setSuggestions] = useState<BusinessLandscapeIssue[]>([]);
     const [suggestionsOpen, setSuggestionsOpen] = useState(false);
     const inputWrapperRef = useRef<HTMLDivElement | null>(null);
+    const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    // Initialize cache with initial data synchronously
-    if (Object.keys(pagesCache.current).length === 0) {
-        const cacheKey = JSON.stringify({ page: 1, limit: 8, search: "", sectors: [] });
-        // Store initial data in cache to prevent immediate re-fetch
-        pagesCache.current[cacheKey] = initialData;
-    }
+    // Sync input field when URL search param changes (e.g. back/forward)
+    useEffect(() => {
+        const urlSearch = searchParams.get("search") || "";
+        setInputTerm(urlSearch);
+    }, [searchParams]);
+
+    // ── URL Update Helper ──
+    const updateUrl = (updates: Record<string, string | string[] | null>) => {
+        const params = new URLSearchParams(searchParams.toString());
+
+        Object.entries(updates).forEach(([key, value]) => {
+            if (value === null) {
+                params.delete(key);
+            } else if (Array.isArray(value)) {
+                params.delete(key);
+                value.forEach((v) => params.append(key, v));
+            } else {
+                params.set(key, value);
+            }
+        });
+
+        // Reset to page 1 on any filter change (unless page is explicitly set)
+        if (!updates.page) {
+            params.set("page", "1");
+        }
+
+        startTransition(() => {
+            router.push(`${pathname}?${params.toString()}`, { scroll: false });
+        });
+    };
 
     const truncateText = (text: string, maxLength: number = 180): string => {
         if (!text || text.length <= maxLength) return text || "";
@@ -86,114 +227,15 @@ export default function BusinessLandscapeClient({ initialData }: BusinessLandsca
         );
     };
 
-    const isMediaObject = (coverImage: string | Media | null | undefined): coverImage is Media => {
-        return (
-            coverImage !== null &&
-            coverImage !== undefined &&
-            typeof coverImage !== "string" &&
-            typeof coverImage === "object"
-        );
-    };
-
-    // Debounce search input
-    useEffect(() => {
-        const handle = setTimeout(() => {
-            if (inputTerm.trim() !== searchTerm) {
-                setSearchTerm(inputTerm.trim());
-                setCurrentPage(1); // Reset to page 1 on new search
-            }
-        }, 500);
-        return () => clearTimeout(handle);
-    }, [inputTerm, searchTerm]);
-
-    // Fetch search suggestions (lightweight)
-    useEffect(() => {
-        if (inputTerm.trim().length < 2) {
-            setSuggestions([]);
-            return;
-        }
-
-        const fetchSuggestions = async () => {
-            try {
-                // Fetch strictly for suggestions - low limit, specific fields if possible
-                const result = await getBusinessLandscapeIssuesPaginated({
-                    page: 1,
-                    limit: 5,
-                    search: inputTerm,
-                });
-                setSuggestions(result.docs);
-            } catch (error) {
-                console.error("Error fetching suggestions:", error);
-            }
-        };
-
-        const timer = setTimeout(fetchSuggestions, 300);
-        return () => clearTimeout(timer);
-    }, [inputTerm]);
-
-    // Main Data Fetching Effect
-    useEffect(() => {
-        const params = {
-            page: currentPage,
-            limit: 8,
-            search: searchTerm,
-            sectors: selectedSectors,
-        };
-        const cacheKey = JSON.stringify(params);
-
-        // Check Cache First
-        if (pagesCache.current[cacheKey]) {
-            const cachedData = pagesCache.current[cacheKey];
-            setPaginationData(cachedData);
-            setIssues(cachedData.docs);
-            return;
-        }
-
-        let cancelled = false;
-        async function fetchPaginated() {
-            try {
-                setIsFetching(true);
-                const result = await getBusinessLandscapeIssuesPaginated(params);
-                if (cancelled) return;
-
-                // Update Cache and State
-                pagesCache.current[cacheKey] = result;
-                setPaginationData(result);
-                setIssues(result.docs);
-            } catch (error) {
-                console.error("Error:", error);
-            } finally {
-                if (cancelled) return;
-                setIsFetching(false);
-            }
-        }
-        fetchPaginated();
-        return () => {
-            cancelled = true;
-        };
-    }, [currentPage, searchTerm, selectedSectors]);
-
-    const prefetchPage = async (page: number) => {
+    // Prefetch next/prev pages via Next.js router
+    const prefetchPage = (page: number) => {
         if (page < 1 || page > paginationData.totalPages) return;
-
-        const params = {
-            page,
-            limit: 8,
-            search: searchTerm,
-            sectors: selectedSectors,
-        };
-        const cacheKey = JSON.stringify(params);
-
-        if (pagesCache.current[cacheKey]) return;
-
-        try {
-            const result = await getBusinessLandscapeIssuesPaginated(params);
-            pagesCache.current[cacheKey] = result;
-        } catch (error) {
-            console.error("Prefetch error:", error);
-        }
+        const params = new URLSearchParams(searchParams.toString());
+        params.set("page", page.toString());
+        router.prefetch(`${pathname}?${params.toString()}`);
     };
 
+    // Close suggestions on outside click
     useEffect(() => {
         function onDocClick(e: MouseEvent) {
             if (inputWrapperRef.current && !inputWrapperRef.current.contains(e.target as Node)) {
@@ -204,33 +246,41 @@ export default function BusinessLandscapeClient({ initialData }: BusinessLandsca
         return () => document.removeEventListener("mousedown", onDocClick);
     }, []);
 
+    // ── Handlers ──
     const toggleSector = (sector: string) => {
-        const newSectors = selectedSectors.includes(sector)
-            ? selectedSectors.filter((s) => s !== sector)
-            : [...selectedSectors, sector];
-        setSelectedSectors(newSectors);
-        setCurrentPage(1);
+        const activeSectors = searchParams.getAll("sectors");
+        const newSectors = activeSectors.includes(sector)
+            ? activeSectors.filter((s) => s !== sector)
+            : [...activeSectors, sector];
+        updateUrl({ sectors: newSectors });
     };
 
     const handleInputChange = (value: string) => {
         setInputTerm(value);
         setSuggestionsOpen(value.trim() !== "");
+
+        // Debounced URL update for search
+        if (debounceRef.current) clearTimeout(debounceRef.current);
+        debounceRef.current = setTimeout(() => {
+            updateUrl({ search: value.trim() || null });
+        }, 400);
     };
 
     const applySuggestion = (value: string) => {
         setInputTerm(value);
-        setSearchTerm(value); // Immediate update on selection
-        setCurrentPage(1);
+        if (debounceRef.current) clearTimeout(debounceRef.current);
+        updateUrl({ search: value });
         setSuggestionsOpen(false);
     };
 
     const handlePageChange = (page: number) => {
         if (page === currentPage) return;
-        setCurrentPage(page);
-        // Instant scroll for faster feel during pagination
-        window.scrollTo({
-            top: (document.getElementById("issues-section")?.offsetTop || 0) - 100,
-            behavior: "instant" as ScrollBehavior,
+
+        const params = new URLSearchParams(searchParams.toString());
+        params.set("page", page.toString());
+
+        startTransition(() => {
+            router.push(`${pathname}?${params.toString()}`, { scroll: true });
         });
     };
 
@@ -265,8 +315,8 @@ export default function BusinessLandscapeClient({ initialData }: BusinessLandsca
                                             if (suggestions.length > 0 && suggestionsOpen) {
                                                 applySuggestion(suggestions[0].title);
                                             } else {
-                                                setSearchTerm(inputTerm);
-                                                setCurrentPage(1);
+                                                if (debounceRef.current) clearTimeout(debounceRef.current);
+                                                updateUrl({ search: inputTerm.trim() || null });
                                                 setSuggestionsOpen(false);
                                             }
                                         }
@@ -299,18 +349,22 @@ export default function BusinessLandscapeClient({ initialData }: BusinessLandsca
                                     Sectors
                                 </label>
                                 <div className="flex flex-wrap gap-2">
-                                    {SECTORS.map((sector) => (
-                                        <button
-                                            key={sector}
-                                            onClick={() => toggleSector(sector)}
-                                            className={`px-3 py-1 text-sm transition shadow-sm ${selectedSectors.includes(sector)
-                                                ? "bg-kapita-1 text-white"
-                                                : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
-                                                }`}
-                                        >
-                                            {sector}
-                                        </button>
-                                    ))}
+                                    {SECTORS.map((sector) => {
+                                        const activeSectors = searchParams.getAll("sectors");
+                                        const isActive = activeSectors.includes(sector);
+                                        return (
+                                            <button
+                                                key={sector}
+                                                onClick={() => toggleSector(sector)}
+                                                className={`px-3 py-1 text-sm transition shadow-sm ${isActive
+                                                    ? "bg-kapita-1 text-white"
+                                                    : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
+                                                    }`}
+                                            >
+                                                {sector}
+                                            </button>
+                                        );
+                                    })}
                                 </div>
                             </div>
                         </div>
@@ -328,90 +382,20 @@ export default function BusinessLandscapeClient({ initialData }: BusinessLandsca
                     {(() => {
                         if (issues.length > 0) {
                             return (
-                                <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 ${isFetching ? "opacity-70 transition-opacity duration-50" : "opacity-100"}`}>
+                                <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 transition-all duration-200 ${isPending ? "opacity-40 pointer-events-none grayscale" : "opacity-100"}`}>
                                     {issues.map((issue, index) => {
-                                        const titleDirection = getTextDirection(issue.title);
-                                        const descriptionDirection = getTextDirection(issue.description);
-                                        const showHighlight = searchTerm.trim().length > 0;
-                                        const highlightedTitle = showHighlight ? getHighlighted(issue.title || "", searchTerm) : issue.title;
-                                        const highlightedDesc = showHighlight ? getHighlighted(truncateText(issue.description || ""), searchTerm) : truncateText(issue.description || "");
+                                        const currentSearch = searchParams.get("search") || "";
+                                        const showHighlight = currentSearch.trim().length > 0;
 
                                         return (
-                                            <motion.div key={issue.id} variants={fadeInUp} initial="initial" animate="animate" transition={{ duration: 0.15 }}>
-                                                <Link
-                                                    href={`/business-landscape/${issue.slug}`}
-                                                    className="group relative h-full flex flex-col overflow-hidden bg-white shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border border-gray-100"
-                                                >
-                                                    {(() => {
-                                                        const coverImage = issue.coverImage;
-                                                        const isLandscape = coverImage && isMediaObject(coverImage) && coverImage.width && coverImage.height
-                                                            ? coverImage.width > coverImage.height
-                                                            : false;
-
-                                                        const containerAspect = isLandscape ? "aspect-[4/3]" : "aspect-[2/3]";
-                                                        const imageFit = isLandscape ? "object-contain bg-gray-50/50" : "object-cover";
-                                                        const containerBg = isLandscape ? "bg-gray-50/50" : "bg-gray-200"; // Consistent background for contained images
-
-                                                        return (
-                                                            <div className={`relative w-full ${containerAspect} ${containerBg} overflow-hidden transition-all duration-500`}>
-                                                                {coverImage && isMediaObject(coverImage) ? (
-                                                                    <Image
-                                                                        src={coverImage.url || ""}
-                                                                        alt={coverImage.alt || issue.title}
-                                                                        fill
-                                                                        priority={index < 4}
-                                                                        loading={index < 4 ? "eager" : "lazy"}
-                                                                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                                                                        className={`${imageFit} transition-transform duration-700 ease-in-out group-hover:scale-110`}
-                                                                    />
-                                                                ) : (
-                                                                    <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-r from-kapita-1/20 to-kapita-2/20">
-                                                                        <span className="text-kapita-1 font-medium text-sm">Magazine Cover</span>
-                                                                    </div>
-                                                                )}
-                                                                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300" />
-                                                            </div>
-                                                        );
-                                                    })()}
-
-                                                    <div className="absolute top-[calc(100%/1.5)] group-hover:top-full transition-all duration-300 pointer-events-none z-10 w-full">
-                                                        {/* This spacer helps keep the bottom bar positioned correctly when aspect ratio changes if needed, 
-                                                            but since we use absolute positioning for the bar below, we'll keep it simple. */}
-                                                    </div>
-
-                                                    <div className="relative">
-                                                        <div className="bg-kapita-1 text-white py-2 px-4 shadow-lg flex justify-between items-center group-hover:bg-kapita-1/90 transition-colors duration-300">
-                                                            <span className="font-bold flex items-center text-sm md:text-base">
-                                                                <svg className="w-4 h-4 mr-1 md:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                                                                </svg>
-                                                                {issue.issueNumber}
-                                                            </span>
-                                                            <span className="text-xs uppercase tracking-wider font-semibold opacity-90">
-                                                                {new Date(issue.publishedAt).toLocaleDateString("en-US", { year: "numeric", month: "short" })}
-                                                            </span>
-                                                        </div>
-                                                    </div>
-
-                                                    <div className="p-6 flex flex-col flex-grow">
-                                                        <h3 className={`text-lg md:text-xl font-bold mb-3 group-hover:text-kapita-1 transition-colors duration-300 break-words line-clamp-2 ${getDirectionClasses(titleDirection)}`} dir={titleDirection}>
-                                                            {highlightedTitle}
-                                                        </h3>
-                                                        <div className="h-1 w-12 bg-kapita-1 mb-4 group-hover:w-full transition-all duration-500 ease-in-out"></div>
-                                                        <p className={`text-sm md:text-base text-gray-600 mb-6 flex-grow leading-relaxed line-clamp-3 ${getDirectionClasses(descriptionDirection)}`} dir={descriptionDirection}>
-                                                            {highlightedDesc}
-                                                        </p>
-                                                        <div className="flex items-center justify-between mt-auto pt-4 border-t border-gray-50">
-                                                            <span className="text-xs font-bold text-kapita-1 uppercase tracking-widest group-hover:translate-x-2 transition-transform duration-300 flex items-center">
-                                                                Read Issue
-                                                                <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                                                                </svg>
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                </Link>
-                                            </motion.div>
+                                            <IssueCard
+                                                key={issue.id}
+                                                issue={issue}
+                                                index={index}
+                                                searchQuery={showHighlight ? currentSearch : ""}
+                                                truncateText={truncateText}
+                                                getHighlighted={getHighlighted}
+                                            />
                                         );
                                     })}
                                 </div>
@@ -428,11 +412,12 @@ export default function BusinessLandscapeClient({ initialData }: BusinessLandsca
                         <div className="mt-16">
                             {(() => {
                                 const limit = paginationData.limit || 8;
-                                const startItem = paginationData.totalDocs > 0 ? (currentPage - 1) * limit + 1 : 0;
-                                const endItem = Math.min(currentPage * limit, paginationData.totalDocs);
+                                const page = paginationData.page || 1;
+                                const startItem = paginationData.totalDocs > 0 ? (page - 1) * limit + 1 : 0;
+                                const endItem = Math.min(page * limit, paginationData.totalDocs);
                                 return (
                                     <BusinessLandscapePagination
-                                        currentPage={currentPage}
+                                        currentPage={paginationData.page || 1}
                                         totalPages={paginationData.totalPages}
                                         onPageChange={handlePageChange}
                                         hasNextPage={paginationData.hasNextPage}
@@ -440,7 +425,7 @@ export default function BusinessLandscapeClient({ initialData }: BusinessLandsca
                                         totalDocs={paginationData.totalDocs}
                                         startItem={startItem}
                                         endItem={endItem}
-                                        isLoading={isFetching}
+                                        isLoading={isPending}
                                         onPrefetchPage={prefetchPage}
                                     />
                                 );

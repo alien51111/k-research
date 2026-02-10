@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import { getPayload } from "payload";
 import config from "../../../../../payload.config";
 import { notFound } from "next/navigation";
@@ -48,7 +48,7 @@ export default async function BusinessLandscapeDetailPage({ params }: PageProps)
         slug: { equals: slug },
         status: { equals: "published" },
       },
-      depth: 2,
+      depth: 1,
       limit: 1,
     });
 

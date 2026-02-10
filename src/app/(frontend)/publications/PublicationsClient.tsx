@@ -10,7 +10,7 @@ import type { Media } from "@/payload-types";
 import { getTextDirection } from "@/utils/textDirection";
 
 // Type guard for Media objects
-const isMediaObject = (thumbnail: any): thumbnail is Media => {
+const isMediaObject = (thumbnail: unknown): thumbnail is Media => {
     return (
         typeof thumbnail !== "string" &&
         thumbnail !== null &&
@@ -100,7 +100,7 @@ export default function PublicationsClient({ initialData }: PublicationsClientPr
         }, 500);
 
         return () => clearTimeout(timeoutId);
-    }, [searchTerm, selectedSectors]); // Removed isInitialLoad from here to prevent loops
+    }, [searchTerm, selectedSectors, isInitialLoad]);
 
     const toggleSector = (sector: string) => {
         if (selectedSectors.includes(sector)) {
@@ -208,6 +208,7 @@ export default function PublicationsClient({ initialData }: PublicationsClientPr
                                     <Link
                                         key={item.id}
                                         href={`/publications/${item.slug}`}
+                                        prefetch={true}
                                         className="group relative flex flex-col overflow-hidden bg-white shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border border-gray-100"
                                     >
                                         {item.category && (

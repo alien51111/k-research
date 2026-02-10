@@ -9,8 +9,8 @@ import { getTextDirection, getDirectionClasses } from "@/utils/textDirection";
 import LoadingIcon from "./LoadingIcon";
 
 // Helper function to check if thumbnail is a Media object
-const isMediaObject = (obj: any): obj is { url: string; width?: number; height?: number; alt?: string } => {
-  return obj && typeof obj === "object" && "url" in obj;
+const isMediaObject = (obj: unknown): obj is { url: string; width?: number; height?: number; alt?: string } => {
+  return typeof obj === "object" && obj !== null && "url" in obj;
 };
 
 /**

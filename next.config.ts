@@ -6,11 +6,11 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920], // Cap at 1920px
-    minimumCacheTTL: 31536000, // Force aggressive Vercel caching
+    minimumCacheTTL: 3600, // Reduced to 1 hour (was 1 year)
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "**",
+        hostname: "storage.googleapis.com",
       },
     ],
   },

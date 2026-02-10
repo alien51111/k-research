@@ -48,7 +48,7 @@ export default async function PublicationDetailPage({ params }: PageProps) {
         slug: { equals: slug },
         status: { equals: "published" },
       },
-      depth: 2,
+      depth: 1,
       limit: 1,
     });
 
